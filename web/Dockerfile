@@ -6,9 +6,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Empty = call /api on the same origin (nginx below proxies it). Set to a full URL to call a remote API.
-ARG VITE_API_URL=""
-ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # ---- runtime: nginx serving the static files ----

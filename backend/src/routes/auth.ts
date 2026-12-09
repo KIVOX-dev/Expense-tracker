@@ -13,12 +13,28 @@ export const authRouter = Router();
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 const creds = z.object({ email: z.string().email(), password: z.string().min(8), name: z.string().optional(), deviceId: z.string().optional() });
 
-async function issue(user: any, deviceId = 'web') {
+const GRACE_MS = 60_000;      // a rotated-out refresh token still works briefly (parallel requests / two tabs)
+const MAX_SESSIONS = 20;      // devices signed in at once
+const live = (t: any, now: number) => t.expiresAt > new Date(now) && (!t.replacedAt || now - +t.replacedAt < GRACE_MS);
+
+/**
+ * Issues an access token + a new refresh token. Sliding 30-day session: every renewal extends it.
+ * Uses atomic updates, so simultaneous renewals (two tabs, many requests) can't overwrite each other.
+ */
+async function issue(user: any, deviceId = 'web', replacingHash?: string) {
+  const now = new Date(), graceCut = new Date(now.getTime() - GRACE_MS);
   const accessToken = jwt.sign({ sub: String(user._id) }, config.accessSecret, { expiresIn: '15m' });
   const refreshToken = randomBytes(48).toString('hex');
-  user.refreshTokens = (user.refreshTokens || []).filter((t: any) => t.expiresAt > new Date() && t.deviceId !== deviceId);
-  user.refreshTokens.push({ hash: sha(refreshToken), deviceId, expiresAt: new Date(Date.now() + 30 * 864e5) });
-  await user.save();
+  const dead: any[] = [{ expiresAt: { $lte: now } }, { replacedAt: { $lte: graceCut } }];
+  if (!replacingHash) dead.push({ deviceId }); // fresh sign-in on this device replaces its old session
+  await User.updateOne({ _id: user._id }, { $pull: { refreshTokens: { $or: dead } } });
+  if (replacingHash) {
+    await User.updateOne({ _id: user._id }, { $set: { 'refreshTokens.$[o].replacedAt': now } },
+      { arrayFilters: [{ 'o.hash': replacingHash, 'o.replacedAt': null }] });
+  }
+  await User.updateOne({ _id: user._id }, { $push: { refreshTokens: {
+    $each: [{ hash: sha(refreshToken), deviceId, expiresAt: new Date(now.getTime() + 30 * 864e5) }],
+    $sort: { expiresAt: -1 }, $slice: MAX_SESSIONS } } });
   return { accessToken, refreshToken };
 }
 
@@ -40,10 +56,11 @@ authRouter.post('/login', async (req, res) => {
 
 authRouter.post('/refresh', async (req, res) => {
   const { refreshToken, deviceId } = z.object({ refreshToken: z.string(), deviceId: z.string().optional() }).parse(req.body);
-  const user = await User.findOne({ 'refreshTokens.hash': sha(refreshToken) });
-  const t = user?.refreshTokens.find((x) => x.hash === sha(refreshToken));
-  if (!user || !t || t.expiresAt! < new Date()) throw new HttpError(401, 'invalid refresh token');
-  res.json(await issue(user, t.deviceId || deviceId)); // rotation: old token replaced
+  const hash = sha(refreshToken);
+  const user = await User.findOne({ 'refreshTokens.hash': hash });
+  const t = user?.refreshTokens.find((x) => x.hash === hash);
+  if (!user || !t || !live(t, Date.now())) throw new HttpError(401, 'invalid refresh token');
+  res.json(await issue(user, t.deviceId || deviceId, hash)); // rotation: the old token gets a short grace period
 });
 
 authRouter.post('/logout', auth, async (req, res) => {

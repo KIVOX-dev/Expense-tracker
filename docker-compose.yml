@@ -40,10 +40,7 @@ services:
     restart: unless-stopped
 
   web:
-    build:
-      context: ./web
-      args:
-        VITE_API_URL: ""             # same origin; nginx proxies /api to the api service
+    build: ./web                     # the app calls /api on its own origin; nginx forwards it to the api service
     ports:
       - "8080:8080"
     depends_on:

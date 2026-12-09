@@ -165,3 +165,28 @@ describe('goals and achievements', () => {
     await api.post(`/api/goals/${g._id}/contribute`).set(auth()).send({ amountPaise: 100 }).expect(400);
   });
 });
+
+describe('sessions stay signed in', () => {
+  const login = (deviceId: string) => api.post('/api/auth/login').send({ email: 'a@b.com', password: 'password123', deviceId });
+  it('parallel refreshes with the same token all succeed (no surprise logout)', async () => {
+    const { refreshToken } = (await login('phone')).body;
+    const results = await Promise.all(Array.from({ length: 7 }, () => api.post('/api/auth/refresh').send({ refreshToken })));
+    expect(results.map((r) => r.status)).toEqual(Array(7).fill(200));
+    // every newly issued token is usable
+    for (const r of results) await api.post('/api/auth/refresh').send({ refreshToken: r.body.refreshToken }).expect(200);
+  });
+  it('signing in on a second device keeps the first one signed in', async () => {
+    const a = (await login('laptop')).body, b = (await login('tablet')).body;
+    await api.post('/api/auth/refresh').send({ refreshToken: a.refreshToken }).expect(200);
+    await api.post('/api/auth/refresh').send({ refreshToken: b.refreshToken }).expect(200);
+  });
+  it('signing in again on the same device replaces only that device\'s session', async () => {
+    const first = (await login('desk')).body;
+    await login('desk');
+    await api.post('/api/auth/refresh').send({ refreshToken: first.refreshToken }).expect(401);
+  });
+  it('rejects unknown refresh tokens, and a wrong password is a plain 401', async () => {
+    await api.post('/api/auth/refresh').send({ refreshToken: 'nope' }).expect(401);
+    await api.post('/api/auth/login').send({ email: 'a@b.com', password: 'wrongpass1' }).expect(401);
+  });
+});

@@ -65,7 +65,7 @@ export default function Transactions() {
       <Header title="History" right={
         <button onClick={() => setFilters(true)} aria-label="Filters" className="relative grid h-11 w-11 place-items-center rounded-full active:bg-slate-200 dark:active:bg-slate-800">
           <Icon d="M3 5h18l-7 8v6l-4 2v-8z" />
-          {activeFilters > 0 && <span className="absolute right-1.5 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-indigo-600 px-1 text-[10px] font-bold text-white">{activeFilters}</span>}
+          {activeFilters > 0 && <span className="absolute right-1.5 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-violet-600 px-1 text-[10px] font-bold text-white">{activeFilters}</span>}
         </button>} />
       <div className="relative">
         <Icon d="M11 19a8 8 0 100-16 8 8 0 000 16zm10 2l-4.3-4.3" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
@@ -105,7 +105,7 @@ export default function Transactions() {
             <label><span className="label">To</span><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></label>
           </div>
           <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800">
-            <span className="font-medium">Show deleted</span><input type="checkbox" className="h-5 w-5 accent-indigo-600" checked={deleted} onChange={(e) => setDeleted(e.target.checked)} />
+            <span className="font-medium">Show deleted</span><input type="checkbox" className="h-5 w-5 accent-violet-600" checked={deleted} onChange={(e) => setDeleted(e.target.checked)} />
           </label>
           <div className="flex gap-3">
             <button className="btn-ghost flex-1" onClick={() => { setWalletId(''); setFrom(''); setTo(''); setDeleted(false); }}>Reset</button>

@@ -1,4 +1,6 @@
-# My Expense Tracker
+<p align="center"><img src="docs/logo.png" alt="ExpenseTracker" width="460"></p>
+
+# Expense Tracker
 
 A personal finance app for tracking expenses, income and wallet balances in Indian Rupees. It keeps
 cash, UPI and bank balances accurate with a ledger, tallies your Google Pay / bank balance against the
@@ -215,8 +217,9 @@ All variables live in `backend/.env`. The web app has no secrets.
 | `AI_EXTRA_PROVIDERS` | No | JSON list of other OpenAI-compatible providers, e.g. `[{"name":"groq","baseUrl":"https://api.groq.com/openai/v1","apiKey":"...","models":["openai/gpt-oss-120b"]}]` |
 | `DNS_SERVERS` | No | e.g. `8.8.8.8,1.1.1.1`. Only needed if `mongodb+srv` lookups fail locally (see [Troubleshooting](#troubleshooting)) |
 
-The web app reads one optional build-time variable, `VITE_API_URL`: the API's public URL in production.
-Leave it empty for local development.
+The web app needs no environment variables. It always calls `/api` on its own address, and whatever
+serves it forwards that to the API: the Vite dev server locally, nginx in Docker, `vercel.json` on Vercel.
+This means no CORS setup is needed for the web app.
 
 ---
 
@@ -291,8 +294,7 @@ database, and `docker compose logs -f api` follows the API logs.
   and compiled JavaScript go into the final image. It runs as a non-root user, and a health check calls
   `/health`.
 - **Web** (`web/Dockerfile`): builds the app, then serves it with nginx, with caching for built assets
-  and fallback to `index.html` for app routes. Pass `--build-arg VITE_API_URL=https://...` to point it at
-  a remote API instead of the bundled proxy.
+  and fallback to `index.html` for app routes. nginx forwards `/api` to the `api` service.
 
 `.dockerignore` files keep `.env`, `node_modules` and tests out of both images.
 
@@ -444,8 +446,9 @@ to start in production without real JWT secrets. Set `CORS_ORIGINS` to your Verc
 ### Web app: Vercel
 
 1. Import the repository with root directory `web` and framework preset **Vite**.
-2. Set `VITE_API_URL` to your Render URL, e.g. `https://your-api.onrender.com`.
-3. Deploy. `vercel.json` routes every path to the app.
+2. In `web/vercel.json`, set the `/api/:path*` destination to your Render URL. No environment
+   variables are needed in Vercel; if you added `VITE_API_URL` earlier, it is now ignored.
+3. Deploy. Vercel forwards `/api` requests to Render and serves the app for every other path.
 
 ---
 

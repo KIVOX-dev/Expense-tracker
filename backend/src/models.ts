@@ -8,7 +8,7 @@ export const User = mongoose.model('User', new Schema({
   name: String,
   passwordHash: { type: String, required: true },
   timezone: { type: String, default: 'Asia/Kolkata' },
-  refreshTokens: [{ hash: String, deviceId: String, expiresAt: Date }],
+  refreshTokens: [{ hash: String, deviceId: String, expiresAt: Date, replacedAt: Date }],
   settings: { type: Schema.Types.Mixed, default: {} },
 }, opts));
 

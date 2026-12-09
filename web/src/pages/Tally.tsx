@@ -92,7 +92,7 @@ export default function Tally() {
                 <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{r.description || 'No description'}</p><p className="text-xs text-slate-500">{r.date} · {r.debitPaise ? 'Debit' : 'Credit'}</p></div>
                 <span className={`font-bold tabular-nums ${r.creditPaise ? 'text-emerald-600' : ''}`}>{inr(r.debitPaise || r.creditPaise)}</span>
                 {added.has(r.index) ? <span className="w-16 text-center text-sm font-semibold text-emerald-600">Added</span>
-                  : <button className="min-h-10 w-16 rounded-xl bg-indigo-600 text-sm font-semibold text-white" onClick={() => addRow(r)}>Add</button>}
+                  : <button className="min-h-10 w-16 rounded-xl bg-violet-600 text-sm font-semibold text-white" onClick={() => addRow(r)}>Add</button>}
               </div>
             ))}
             {imp.missingInStatement.length > 0 && <details className="rounded-2xl bg-slate-50 p-3 text-sm dark:bg-slate-800/60"><summary className="min-h-8 font-semibold">{imp.missingInStatement.length} app entries not in statement</summary>
@@ -107,7 +107,7 @@ export default function Tally() {
           <div className="card divide-y divide-slate-100 p-2 dark:divide-slate-800">
             {history.data.slice(0, 15).map((h) => (
               <div key={h._id} className="flex items-center justify-between px-2 py-2.5 text-sm">
-                <span>{new Date(h.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{h.adjustmentTxnId && <span className="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">adjusted</span>}</span>
+                <span>{new Date(h.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}{h.adjustmentTxnId && <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700 dark:bg-violet-950 dark:text-violet-300">adjusted</span>}</span>
                 <span className={`font-semibold tabular-nums ${h.differencePaise === 0 ? 'text-emerald-600' : 'text-amber-600'}`}>{h.differencePaise === 0 ? 'Tallied' : inr(h.differencePaise)}</span>
               </div>
             ))}

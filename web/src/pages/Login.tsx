@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, setTokens } from '../api';
-import { ErrorBox, Segmented } from '../ui';
+import { api, deviceId, setTokens } from '../api';
+import { ErrorBox, Logo, Segmented } from '../ui';
 
 export default function Login() {
   const nav = useNavigate();
@@ -12,17 +12,16 @@ export default function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
-      const r = await api<{ accessToken: string; refreshToken: string }>(`/auth/${mode}`, { method: 'POST', body: { email, password, name: name || undefined, deviceId: 'web' } });
+      const r = await api<{ accessToken: string; refreshToken: string }>(`/auth/${mode}`, { method: 'POST', body: { email, password, name: name || undefined, deviceId: deviceId() } });
       setTokens(r.accessToken, r.refreshToken); nav('/', { replace: true });
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 pt-safe pb-safe">
-      <div className="mb-8 text-center">
-        <img src="/icon.svg" alt="" className="mx-auto mb-4 h-16 w-16 rounded-2xl shadow-lg" />
-        <h1 className="text-2xl font-bold">My Expense Tracker</h1>
-        <p className="mt-1 text-sm text-slate-500">Your money, tallied to the rupee.</p>
+      <div className="mb-8 flex flex-col items-center text-center">
+        <Logo size="lg" />
+        <p className="mt-3 text-sm text-slate-500">Your money, tallied to the rupee.</p>
       </div>
       <form onSubmit={submit} className="card space-y-4 p-5">
         <Segmented value={mode} onChange={setMode} options={[{ value: 'login', label: 'Sign in' }, { value: 'register', label: 'Create account' }]} />

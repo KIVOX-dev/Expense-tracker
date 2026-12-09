@@ -83,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto grid max-w-2xl grid-cols-5">
           {tabs.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.to === '/'}
-              className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`}>
+              className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${isActive ? 'text-violet-600 dark:text-violet-400' : 'text-slate-500'}`}>
               <Icon d={t.icon} /><span>{t.label}</span>
             </NavLink>
           ))}
@@ -110,7 +110,7 @@ export function Header({ title, back, right }: { title: string; back?: boolean; 
 export function Fab({ onClick }: { onClick: () => void }) {
   return (
     <button onClick={onClick} aria-label="Add transaction"
-      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50%-20rem))] z-40 grid h-14 w-14 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95">
+      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-[max(1rem,calc(50%-20rem))] z-40 grid h-14 w-14 place-items-center rounded-2xl bg-violet-600 text-white shadow-lg shadow-violet-600/30 active:scale-95">
       <Icon d="M12 5v14M5 12h14" className="h-7 w-7" />
     </button>
   );
@@ -131,3 +131,17 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
   );
 }
 
+
+/** Brand: the logo mark plus the two-tone wordmark (live text, so it adapts to dark mode). */
+export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
+  const mark = size === 'lg' ? 'h-16 w-16' : size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
+  const text = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-lg' : 'text-xl';
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <img src="/logo-mark.svg" alt="" className={`${mark} shrink-0 drop-shadow-sm`} />
+      <span className={`${text} font-extrabold tracking-tight`}>
+        <span className="text-violet-950 dark:text-white">Expense</span><span className="text-violet-700 dark:text-violet-400">Tracker</span>
+      </span>
+    </span>
+  );
+}

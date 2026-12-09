@@ -16,11 +16,11 @@ export const SOUND_KEY = 'et_sound';
 export function celebrate(d: Detail) { window.dispatchEvent(new CustomEvent<Detail>(EVT, { detail: d })); }
 
 const BG: Record<Detail['kind'], string> = {
-  expense: 'from-indigo-600 via-indigo-600 to-violet-700',
+  expense: 'from-violet-600 via-violet-600 to-violet-700',
   income: 'from-emerald-500 via-emerald-600 to-teal-700',
-  transfer: 'from-sky-500 via-sky-600 to-indigo-700',
+  transfer: 'from-sky-500 via-sky-600 to-violet-700',
   achievement: 'from-amber-400 via-orange-500 to-rose-600',
-  milestone: 'from-fuchsia-500 via-purple-600 to-indigo-700',
+  milestone: 'from-fuchsia-500 via-purple-600 to-violet-700',
 };
 const VERB: Record<TxnKind, string> = { expense: 'Expense added', income: 'Income received', transfer: 'Transfer complete' };
 const CONFETTI = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
@@ -119,7 +119,7 @@ export function Celebration() {
           ) : (
             <svg viewBox="0 0 52 52" className="h-16 w-16" aria-hidden="true">
               <path d="M14 27l8 8 16-17" fill="none" stroke="currentColor" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round"
-                className={`check-draw ${cur.kind === 'income' ? 'text-emerald-600' : cur.kind === 'transfer' ? 'text-sky-600' : 'text-indigo-600'}`} />
+                className={`check-draw ${cur.kind === 'income' ? 'text-emerald-600' : cur.kind === 'transfer' ? 'text-sky-600' : 'text-violet-600'}`} />
             </svg>
           )}
         </span>

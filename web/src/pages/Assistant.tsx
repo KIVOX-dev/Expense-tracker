@@ -38,7 +38,7 @@ export default function Assistant() {
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
-            <div className={`max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-indigo-600 text-white' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
+            <div className={`max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-violet-600 text-white' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
               {m.content}{m.meta && <p className="mt-2 text-[11px] text-slate-400">{m.meta}</p>}
             </div>
           </div>

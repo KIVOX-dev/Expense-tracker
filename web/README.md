@@ -11,4 +11,4 @@ npm run build      # type-check and build to dist/
 
 - To point the dev server at another API: `API_PROXY=http://localhost:4001 npm run dev`
 - To open it on your phone over Wi-Fi: `npm run dev -- --host`
-- In production, set `VITE_API_URL` to the API's public URL (for example on Vercel).
+- In production nothing needs configuring: Vercel (`vercel.json`) or nginx (Docker) forward `/api` to the API.
