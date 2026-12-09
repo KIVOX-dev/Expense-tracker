@@ -13,6 +13,7 @@ import { reconRouter } from './routes/reconciliation';
 import { categoriesRouter, closingRouter } from './routes/misc';
 import { aiRouter } from './routes/ai';
 import { syncRouter } from './routes/sync';
+import { achievementsRouter, goalsRouter } from './routes/goals';
 
 export function createApp() {
   const app = express();
@@ -39,6 +40,8 @@ export function createApp() {
   secured.use('/closing', closingRouter);
   secured.use('/ai', aiRouter);
   secured.use('/sync', syncRouter);
+  secured.use('/goals', goalsRouter);
+  secured.use('/achievements', achievementsRouter);
   app.use('/api', secured);
   app.use(errorHandler);
   return app;

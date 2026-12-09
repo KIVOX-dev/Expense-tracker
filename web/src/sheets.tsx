@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, inr, isoToLocalInput, localInputToIso, nowLocalInput, toPaise } from './api';
 import { Category, ErrorBox, notifyChanged, Segmented, Sheet, toast, Txn, useApi, Wallet } from './ui';
 import { categoryIcon, Svg, walletIcon } from './icons';
+import { celebrate } from './celebrate';
 
 const newKey = () => crypto.randomUUID();
 const LAST_WALLET = 'et_last_wallet';
@@ -81,7 +82,8 @@ export function TxnSheet({ open, onClose, edit, initialType = 'expense' }: { ope
       if (edit) await api(`/${edit.type === 'income' ? 'income' : 'expenses'}/${edit._id}`, { method: 'PUT', body });
       else await api(`/${type === 'income' ? 'income' : 'expenses'}`, { method: 'POST', body: { ...body, idempotencyKey: idem } });
       localStorage.setItem(LAST_WALLET, walletId);
-      toast(edit ? 'Saved' : `${type === 'income' ? 'Income' : 'Expense'} of ${inr(amountPaise)} added`);
+      if (edit) toast('Saved');
+      else celebrate({ kind: type, amountPaise, subtitle: [sub || category || description, wallets.find((w) => w._id === walletId)?.name].filter(Boolean).join(' · ') });
       notifyChanged(); onClose();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
@@ -160,7 +162,7 @@ export function TransferSheet({ open, onClose }: { open: boolean; onClose: () =>
     setBusy(true); setErr('');
     try {
       await api('/wallets/transfer', { method: 'POST', body: { fromWalletId: from, toWalletId: to, amountPaise, feePaise: feePaise || undefined, occurredAt: localInputToIso(when), description: description || undefined, idempotencyKey: idem } });
-      toast(`Transferred ${inr(amountPaise)}`); notifyChanged(); onClose();
+      celebrate({ kind: 'transfer', amountPaise, subtitle: `${wallets.find((w) => w._id === from)?.name} → ${wallets.find((w) => w._id === to)?.name}` }); notifyChanged(); onClose();
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
 

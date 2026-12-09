@@ -108,3 +108,21 @@ export const AiUsage = mongoose.model('AiUsage', new Schema({
 }, opts));
 
 export type Id = Types.ObjectId;
+
+export const Goal = mongoose.model('Goal', new Schema({
+  userId: { ...oid('User', true), index: true },
+  name: { type: String, required: true },
+  targetPaise: { type: Number, required: true, validate: Number.isInteger },
+  walletId: oid('Wallet'), // if set, progress = that wallet's ledger balance
+  contributions: [{ amountPaise: Number, note: String, at: { type: Date, default: Date.now } }], // used when no wallet is linked
+  deadline: String, // YYYY-MM-DD
+  milestonesHit: { type: [Number], default: [] }, // 25/50/75/100 already celebrated
+  archived: { type: Boolean, default: false },
+}, opts));
+
+/** One row per unlocked achievement; the unique index makes unlocking idempotent. */
+export const Achievement = mongoose.model('Achievement', new Schema({
+  userId: { ...oid('User', true) },
+  key: { type: String, required: true },
+  unlockedAt: { type: Date, default: Date.now },
+}, opts).index({ userId: 1, key: 1 }, { unique: true }));

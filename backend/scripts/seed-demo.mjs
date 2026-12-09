@@ -1,7 +1,7 @@
 // Seeds a LOCAL DEV demo account with sample data. Usage: node scripts/seed-demo.mjs [apiBase]
 // Demo login (local dev only): demo@example.test / demo12345
 const BASE = process.argv[2] || 'http://localhost:4000/api';
-const EMAIL = 'demo@example.test', PASSWORD = 'demo12345';
+const EMAIL = process.env.SEED_EMAIL || 'demo@example.test', PASSWORD = 'demo12345';
 const j = (r) => r.json();
 let tok = await fetch(`${BASE}/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD }) }).then(j);
 if (!tok.accessToken) tok = await fetch(`${BASE}/auth/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: EMAIL, password: PASSWORD, name: 'Demo' }) }).then(j);

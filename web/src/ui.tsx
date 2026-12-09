@@ -1,10 +1,11 @@
 import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { api } from './api';
+import { AchievementWatcher, Celebration } from './celebrate';
 
 /* ---------- data ---------- */
-export const CHANGED = 'et:changed';
-export const notifyChanged = () => window.dispatchEvent(new Event(CHANGED));
+import { CHANGED } from './events';
+export { CHANGED, notifyChanged } from './events';
 
 /** Fetches on mount, re-fetches whenever any transaction/wallet change is broadcast. */
 export function useApi<T>(path: string | null) {
@@ -89,6 +90,8 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </nav>
       <Toaster />
+      <Celebration />
+      <AchievementWatcher />
     </div>
   );
 }

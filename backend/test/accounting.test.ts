@@ -131,3 +131,37 @@ describe('daily closing', () => {
     for (const r of rows) expect(r.expectedClosingPaise).toBe(await bal(r.name));
   });
 });
+
+describe('goals and achievements', () => {
+  it('unlocks achievements exactly once', async () => {
+    const r1 = (await api.post('/api/achievements/check').set(auth())).body;
+    const keys = r1.unlocked.map((a: any) => a.key);
+    expect(keys).toContain('first_expense');
+    const r2 = (await api.post('/api/achievements/check').set(auth())).body;
+    expect(r2.unlocked).toHaveLength(0);
+    const list = (await api.get('/api/achievements').set(auth())).body;
+    expect(list.achievements.find((a: any) => a.key === 'first_expense').unlocked).toBe(true);
+  });
+  it('goal milestones fire once when crossed', async () => {
+    const g = (await api.post('/api/goals').set(auth()).send({ name: 'Bike', targetPaise: 100000 })).body;
+    expect(g.percent).toBe(0);
+    await api.post(`/api/goals/${g._id}/contribute`).set(auth()).send({ amountPaise: 55000 }).expect(200);
+    const c1 = (await api.post('/api/achievements/check').set(auth())).body;
+    expect(c1.milestones).toEqual([expect.objectContaining({ name: 'Bike', milestone: 50 })]);
+    expect(c1.unlocked.map((a: any) => a.key)).toEqual(expect.arrayContaining(['goal_created', 'goal_half']));
+    const c2 = (await api.post('/api/achievements/check').set(auth())).body;
+    expect(c2.milestones).toHaveLength(0);
+    await api.post(`/api/goals/${g._id}/contribute`).set(auth()).send({ amountPaise: 45000 });
+    const c3 = (await api.post('/api/achievements/check').set(auth())).body;
+    expect(c3.milestones[0].milestone).toBe(100);
+    expect(c3.unlocked.map((a: any) => a.key)).toContain('goal_done');
+  });
+  it('wallet-linked goal tracks the ledger balance', async () => {
+    const g = (await api.post('/api/goals').set(auth()).send({ name: 'Emergency', targetPaise: 200000, walletId: W['Secondary Bank Account'] })).body;
+    expect(g.savedPaise).toBe(0);
+    await api.post('/api/income').set(auth()).send({ amountPaise: 100000, walletId: W['Secondary Bank Account'], category: 'Salary' });
+    const gs = (await api.get('/api/goals').set(auth())).body;
+    expect(gs.find((x: any) => x.name === 'Emergency').percent).toBe(50);
+    await api.post(`/api/goals/${g._id}/contribute`).set(auth()).send({ amountPaise: 100 }).expect(400);
+  });
+});

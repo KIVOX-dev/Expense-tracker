@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, clearTokens } from '../api';
 import { CategoryTile, Svg } from '../icons';
+import { celebrate, SOUND_KEY } from '../celebrate';
 import { Category, ErrorBox, Header, Icon, notifyChanged, Segmented, Sheet, toast, useApi } from '../ui';
 
 function Row({ label, hint, to, onClick, danger }: { label: string; hint?: string; to?: string; onClick?: () => void; danger?: boolean }) {
@@ -52,6 +53,7 @@ export default function Settings() {
   const nav = useNavigate();
   const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
   const [cats, setCats] = useState(false);
+  const [sound, setSound] = useState(localStorage.getItem(SOUND_KEY) !== 'off');
   const models = useApi<{ provider: string; model: string; available: boolean }[]>('/ai/models');
 
   function theme(d: boolean) { setDark(d); document.documentElement.classList.toggle('dark', d); localStorage.setItem('et_theme', d ? 'dark' : 'light'); }
@@ -66,6 +68,8 @@ export default function Settings() {
       <section className="card mb-4 space-y-3">
         <span className="label">Appearance</span>
         <Segmented value={dark ? 'dark' : 'light'} onChange={(v) => theme(v === 'dark')} options={[{ value: 'light', label: <><Svg name="sun" className="h-4 w-4" />Light</> }, { value: 'dark', label: <><Svg name="moon" className="h-4 w-4" />Dark</> }]} />
+        <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Success sound</span><input type="checkbox" className="h-5 w-5 accent-indigo-600" checked={sound} onChange={(e) => { setSound(e.target.checked); localStorage.setItem(SOUND_KEY, e.target.checked ? 'on' : 'off'); }} /></label>
+        <button className="btn-ghost w-full" onClick={() => celebrate({ kind: 'expense', amountPaise: 2000, subtitle: 'Preview · Tea · Cash' })}>Preview success animation</button>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Currency</span><span className="font-medium">INR (₹)</span></div>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Timezone</span><span className="font-medium">Asia/Kolkata</span></div>
       </section>
@@ -73,6 +77,7 @@ export default function Settings() {
         <Row label="Categories" hint="Add, rename or remove" onClick={() => setCats(true)} />
         <Row label="Wallets" hint="Accounts & opening balances" to="/wallets" />
         <Row label="Budgets" hint="Limits & alerts" to="/budgets" />
+        <Row label="Goals & achievements" hint="Savings milestones and badges" to="/goals" />
         <Row label="GPay Tally" hint="Reconcile with your bank" to="/tally" />
         <Row label="Daily closing" to="/closing" />
         <Row label="Export reports" hint="CSV or PDF from Analytics" to="/analytics" />

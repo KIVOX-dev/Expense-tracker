@@ -12,6 +12,7 @@ const Analytics = lazy(() => import('./pages/Analytics'));
 const Budgets = lazy(() => import('./pages/Budgets'));
 const Assistant = lazy(() => import('./pages/Assistant'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Goals = lazy(() => import('./pages/Goals'));
 
 export default function App() {
   const loc = useLocation();
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/assistant" element={<Assistant />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/goals" element={<Goals />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>

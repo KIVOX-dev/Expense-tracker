@@ -21,3 +21,26 @@ body { @apply bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .sheet-up { animation: sheet-up .22s cubic-bezier(.2,.8,.2,1); }
 @media print { nav, header, .no-print { display: none !important; } body { background: white; } }
+
+/* ---- success celebration ---- */
+@keyframes celebrate-in { from { opacity: 0; } to { opacity: 1; } }
+.celebrate-in { animation: celebrate-in .18s ease-out both; }
+@keyframes check-pop { 0% { transform: scale(0); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.check-pop { animation: check-pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+.check-draw { stroke-dasharray: 48; stroke-dashoffset: 48; animation: check-draw .35s .28s ease-out forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+@keyframes ring-burst { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(2.6); opacity: 0; } }
+.ring-burst { animation: ring-burst 1s .25s ease-out both; }
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise-in { animation: rise-in .4s ease-out both; }
+/* popper confetti: shoot up toward the centre, then fall with drift */
+@keyframes confetti {
+  0% { transform: translate3d(0,0,0) rotate(0); opacity: 1; }
+  45% { transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--spin) * .5)); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate3d(calc(var(--dx) + var(--drift)), calc(var(--dy) + 75vh), 0) rotate(var(--spin)); opacity: 0; }
+}
+.confetti { animation-name: confetti; animation-timing-function: cubic-bezier(.15,.7,.35,1); animation-fill-mode: both; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .check-pop, .check-draw, .rise-in, .celebrate-in { animation-duration: .01s; animation-delay: 0s; } .check-draw { stroke-dashoffset: 0; } }
+
+@keyframes badge-spin { 0% { transform: rotateY(90deg) scale(.6); } 60% { transform: rotateY(-15deg) scale(1.08); } 100% { transform: none; } }
+.badge-spin { animation: badge-spin .8s .2s cubic-bezier(.2,.9,.3,1.2) both; }

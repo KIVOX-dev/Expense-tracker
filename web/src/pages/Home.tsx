@@ -4,7 +4,7 @@ import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis
 import { inr } from '../api';
 import { TransferSheet, TxnSheet } from '../sheets';
 import { ErrorBox, Fab, Icon, Spinner, Txn, useApi, Wallet } from '../ui';
-import { TxnTile } from '../icons';
+import { Svg, TxnTile } from '../icons';
 
 export const COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b'];
 type Summary = { expensePaise: number; incomePaise: number; savingsPaise: number; categories: { category: string; totalPaise: number }[]; daily: { date: string; expensePaise: number; incomePaise: number }[] };
@@ -32,6 +32,8 @@ export default function Home() {
   const month = useApi<Summary>('/reports/monthly');
   const last30 = useApi<Summary>('/reports/last30');
   const recent = useApi<{ items: Txn[] }>('/transactions?limit=6');
+  const goals = useApi<{ _id: string; name: string; percent: number; savedPaise: number; targetPaise: number }[]>('/goals');
+  const badges = useApi<{ streak: number; achievements: { unlocked: boolean }[] }>('/achievements');
   const budgets = useApi<{ period: string; category?: string; remainingPaise: number; percentUsed: number }[]>('/budgets');
   const [sheet, setSheet] = useState<'expense' | 'income' | 'transfer' | null>(null);
   const [edit, setEdit] = useState<Txn | null>(null);
@@ -47,7 +49,7 @@ export default function Home() {
     { label: 'GPay Tally', icon: 'M9 12l2 2 4-4M12 21a9 9 0 100-18 9 9 0 000 18z', on: () => nav('/tally'), tone: 'bg-violet-500' },
     { label: 'Closing', icon: 'M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z', on: () => nav('/closing'), tone: 'bg-amber-500' },
     { label: 'Budgets', icon: 'M12 3v18m5-14H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6', on: () => nav('/budgets'), tone: 'bg-teal-500' },
-    { label: 'Reports', icon: 'M4 20V10m6 10V4m6 16v-7', on: () => nav('/analytics'), tone: 'bg-indigo-500' },
+    { label: 'Goals', icon: 'M6 9H4.5a2.5 2.5 0 010-5H6M18 9h1.5a2.5 2.5 0 000-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.5-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0012 0z', on: () => nav('/goals'), tone: 'bg-indigo-500' },
     { label: 'Ask AI', icon: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z', on: () => nav('/assistant'), tone: 'bg-fuchsia-500' },
   ];
 
@@ -103,6 +105,17 @@ export default function Home() {
           </> : <p className="mt-1 text-sm font-semibold text-indigo-600">Set a budget →</p>}
         </Link>
       </section>
+
+      <Link to="/goals" className="card mt-4 block">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold">Savings goals</h2>
+          {badges.data && <span className="flex items-center gap-3 text-xs font-semibold text-slate-500"><span className="flex items-center gap-1"><Svg name="flame" className="h-4 w-4 text-orange-500" />{badges.data.streak}d</span><span className="flex items-center gap-1"><Svg name="trophy" className="h-4 w-4 text-amber-500" />{badges.data.achievements.filter((a) => a.unlocked).length}</span></span>}
+        </div>
+        {goals.data?.length ? <div className="mt-3 space-y-3">{goals.data.slice(0, 3).map((g) => (
+          <div key={g._id}><div className="flex justify-between text-sm"><span className="truncate font-medium">{g.name}</span><span className="shrink-0 tabular-nums text-slate-500">{money(g.savedPaise)} / {money(g.targetPaise)}</span></div>
+            <div className="relative mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-600" style={{ width: `${g.percent}%` }} />{[25, 50, 75].map((m) => <span key={m} className="absolute top-0 h-full w-0.5 bg-white/80 dark:bg-slate-900/80" style={{ left: `${m}%` }} />)}</div></div>))}</div>
+          : <p className="mt-1 text-sm text-slate-500">Set a goal and celebrate every milestone →</p>}
+      </Link>
 
       <section className="card mt-4">
         <div className="mb-1 flex items-center justify-between"><h2 className="font-bold">Recent</h2><Link to="/transactions" className="py-2 text-sm font-semibold text-indigo-600">See all</Link></div>
