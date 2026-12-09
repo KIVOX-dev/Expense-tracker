@@ -15,6 +15,7 @@ import { aiRouter } from './routes/ai';
 import { syncRouter } from './routes/sync';
 import { achievementsRouter, goalsRouter } from './routes/goals';
 import { profileRouter } from './routes/profile';
+import { internalRouter, pushRouter } from './routes/push';
 
 export function createApp() {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp() {
     app.use('/api', rateLimit({ windowMs: 60_000, limit: 300 }));
   }
   app.use('/api/auth', authRouter);
+  app.use('/api/internal', internalRouter); // secret-protected, for the scheduled reminder job
   const secured = express.Router();
   secured.use(auth);
   secured.use('/expenses', txnRouter('expense'));
@@ -44,6 +46,7 @@ export function createApp() {
   secured.use('/goals', goalsRouter);
   secured.use('/achievements', achievementsRouter);
   secured.use('/me', profileRouter);
+  secured.use('/push', pushRouter);
   app.use('/api', secured);
   app.use(errorHandler);
   return app;

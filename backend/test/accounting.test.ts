@@ -254,3 +254,16 @@ describe('linked UPI wallets share the bank balance', () => {
     expect(bal(bank)).toBe(100000);
   });
 });
+
+describe('reminders', () => {
+  it('scheduler endpoint rejects calls without the secret', async () => {
+    await api.post('/api/internal/reminders?slot=evening').expect(401);
+    await api.post('/api/internal/reminders?slot=evening').set('x-reminder-secret', 'wrong').expect(401);
+  });
+  it('stores reminder preferences', async () => {
+    expect((await api.get('/api/push/prefs').set(auth())).body).toMatchObject({ reminders: true, slots: ['afternoon', 'evening'] });
+    await api.put('/api/push/prefs').set(auth()).send({ slots: ['morning', 'evening'] }).expect(200);
+    expect((await api.get('/api/push/prefs').set(auth())).body.slots).toEqual(['morning', 'evening']);
+    await api.put('/api/push/prefs').set(auth()).send({ slots: ['midnight'] }).expect(400);
+  });
+});

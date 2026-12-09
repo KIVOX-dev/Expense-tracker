@@ -1,0 +1,44 @@
+name: Reminders
+
+# Sends the daily expense reminders. Runs on GitHub's scheduler because the free Render plan sleeps
+# and can't keep its own timer; the call also wakes the API. Times are IST (UTC+5:30).
+# GitHub may start scheduled jobs a few minutes late at busy times.
+on:
+  schedule:
+    - cron: '30 3 * * *'    # 09:00 IST  morning
+    - cron: '0 8 * * *'     # 13:30 IST  afternoon
+    - cron: '30 14 * * *'   # 20:00 IST  evening
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: Which reminder to send
+        type: choice
+        options: [morning, afternoon, evening]
+        default: evening
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      REMINDER_SECRET: ${{ secrets.REMINDER_SECRET }}
+    steps:
+      - name: Pick slot
+        id: slot
+        run: |
+          if [ -n "${{ inputs.slot }}" ]; then s="${{ inputs.slot }}"
+          else case "$(date -u +%H)" in 03) s=morning;; 08) s=afternoon;; *) s=evening;; esac; fi
+          echo "slot=$s" >> "$GITHUB_OUTPUT"
+      - name: Send reminders
+        if: env.API_URL != '' && env.REMINDER_SECRET != ''
+        run: |
+          # the first request may wake a sleeping server, so allow time and retry
+          curl -fsS --retry 4 --retry-delay 20 --retry-all-errors --max-time 90 \
+            -X POST "$API_URL/api/internal/reminders?slot=${{ steps.slot.outputs.slot }}" \
+            -H "x-reminder-secret: $REMINDER_SECRET"
+      - name: Not configured
+        if: env.API_URL == '' || env.REMINDER_SECRET == ''
+        run: echo "Add repository secrets API_URL and REMINDER_SECRET to enable reminders."
