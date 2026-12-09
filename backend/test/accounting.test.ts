@@ -235,15 +235,15 @@ describe('linked UPI wallets share the bank balance', () => {
     await api.post('/api/expenses').set(h).send({ amountPaise: 30000, walletId: gpay, category: 'Food' }).expect(201);
     let r = (await api.get('/api/wallets').set(h)).body;
     const bal = (wid: string) => r.wallets.find((w: any) => w._id === wid).balancePaise;
-    expect(bal(bank)).toBe(100000 + 600 - 30000);   // GPay spend comes out of the bank
+    expect(bal(bank)).toBe(100000 - 30000);         // GPay spend comes out of the bank; its own opening (600) is ignored, not added
     expect(bal(gpay)).toBe(bal(bank));              // GPay shows the bank's balance
-    expect(r.byTypePaise.bank).toBe(70600);
+    expect(r.byTypePaise.bank).toBe(70000);
     expect(r.byTypePaise.upi ?? 0).toBe(0);         // not double counted
     const ledger = (await api.get(`/api/wallets/${bank}/ledger`).set(h)).body.entries;
     expect(ledger).toHaveLength(1);                 // bank history includes the GPay payment
     const closing = (await api.get('/api/closing').set(h)).body;
     expect(closing.find((c: any) => c.walletId === gpay)).toBeUndefined();
-    expect(closing.find((c: any) => c.walletId === bank).expectedClosingPaise).toBe(70600);
+    expect(closing.find((c: any) => c.walletId === bank).expectedClosingPaise).toBe(70000);
     // invalid links
     await api.put(`/api/wallets/${bank}`).set(h).send({ linkedWalletId: bank }).expect(400);
     await api.put(`/api/wallets/${bank}`).set(h).send({ linkedWalletId: gpay }).expect(400);

@@ -37,7 +37,7 @@ async function closingFor(userId: any, date: string) {
     const ids = new Set(members.map((x) => String(x._id)));
     // transfers between the bank and its own linked UPI wallet cancel out, so they are ignored
     const mine = entries.filter((e) => ids.has(String(e.walletId)));
-    const opening = members.reduce((a, x) => a + x.openingBalancePaise, 0) + mine.filter((e) => e.localDate! < date).reduce((a, e) => a + e.deltaPaise, 0);
+    const opening = w.openingBalancePaise + mine.filter((e) => e.localDate! < date).reduce((a, e) => a + e.deltaPaise, 0);
     const internal = new Set(mine.filter((e) => e.localDate === date).map((e) => String(e.txnId)).filter((id, i, arr) => arr.indexOf(id) !== i));
     const today = mine.filter((e) => e.localDate === date && !internal.has(String(e.txnId)));
     const sum = (t: string, sign?: number) => today.filter((e) => tt.get(String(e.txnId)) === t && (!sign || Math.sign(e.deltaPaise) === sign)).reduce((a, e) => a + e.deltaPaise, 0);

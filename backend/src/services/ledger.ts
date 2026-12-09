@@ -173,8 +173,12 @@ export async function walletBalances(userId: Types.ObjectId, upTo?: Date) {
   const own = new Map(wallets.map((w) => [String(w._id), w.openingBalancePaise + (map.get(String(w._id)) || 0)]));
   const pooled = new Map<string, number>();
   for (const w of wallets) {
-    const key = linkTarget(w, byId) || String(w._id);
-    pooled.set(key, (pooled.get(key) || 0) + own.get(String(w._id))!);
+    const target = linkTarget(w, byId);
+    // A linked UPI app has no money of its own: its opening balance is just the bank balance entered
+    // twice, so only payments recorded on it count against the bank (otherwise 6 + 6 = 12).
+    const amount = target ? map.get(String(w._id)) || 0 : own.get(String(w._id))!;
+    const key = target || String(w._id);
+    pooled.set(key, (pooled.get(key) || 0) + amount);
   }
   return wallets.map((w) => {
     const target = linkTarget(w, byId);

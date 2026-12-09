@@ -37,9 +37,9 @@ const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
 function Choice({ on, onClick, icon, children, sub }: { on: boolean; onClick: () => void; icon?: IconName; children: ReactNode; sub?: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={`relative flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left ring-2 transition active:scale-[0.97] ${on ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+      className={`relative flex min-h-14 items-center gap-2.5 rounded-2xl px-3 py-3 text-left ring-2 sm:gap-3 sm:px-4 transition active:scale-[0.97] ${on ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
       {icon && <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${on ? 'bg-[#6d28d9] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}><Svg name={icon} className="h-5 w-5" /></span>}
-      <span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{children}</span>{sub && <span className="block text-xs text-slate-500">{sub}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="block break-words text-[15px] font-semibold leading-tight">{children}</span>{sub && <span className="block text-xs text-slate-500">{sub}</span>}</span>
       {on && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#6d28d9] text-white"><Svg name="check" className="h-3.5 w-3.5" /></span>}
     </button>
   );
@@ -163,13 +163,13 @@ export default function Setup() {
         {budgetOptions.map((v, n) => <Choice key={v} on={budget === v} onClick={() => setBudget(v)} sub={mid ? ['Saves the most', 'Balanced', 'Relaxed'][n] : undefined}>{rupees(v)} a month</Choice>)}
         <Choice on={budget === 'custom'} onClick={() => setBudget('custom')}>Another amount</Choice>
         {budget === 'custom' && <input autoFocus inputMode="decimal" className="input bg-white dark:bg-slate-900" placeholder="₹ amount" value={customBudget} onChange={(e) => setCustomBudget(e.target.value)} />}
-        <button type="button" onClick={() => setBudget(null)} className={`text-sm font-semibold ${budget === null ? 'text-violet-700 dark:text-violet-400' : 'text-slate-500'}`}>No budget for now</button>
+        <button type="button" onClick={() => setBudget(null)} className={`min-h-12 rounded-2xl text-sm font-semibold ${budget === null ? 'text-violet-700 dark:text-violet-400' : 'text-slate-500'}`}>No budget for now</button>
       </div> },
     { key: 'favs', title: 'What do you spend on most?', sub: 'These show first when you add an expense.',
       body: <div className="grid grid-cols-2 gap-3">{cats.filter((c) => c.kind === 'expense').map((c) => (
         <button key={c._id} type="button" onClick={() => setFavs(toggle(favs, c.name))} aria-pressed={favs.includes(c.name)}
-          className={`flex min-h-14 items-center gap-3 rounded-2xl px-3 py-2.5 ring-2 transition active:scale-[0.97] ${favs.includes(c.name) ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
-          <CategoryTile name={c.name} size="sm" /><span className="font-semibold">{c.name}</span></button>))}</div> },
+          className={`flex min-h-14 items-center gap-2 rounded-2xl px-2.5 py-2.5 text-left ring-2 transition active:scale-[0.97] ${favs.includes(c.name) ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+          <span className="max-[359px]:hidden"><CategoryTile name={c.name} size="sm" /></span><span className="min-w-0 text-sm font-semibold leading-tight">{c.name}</span></button>))}</div> },
     { key: 'goal', title: 'Saving up for something?', sub: 'We celebrate every milestone with you.',
       body: <>
         <div className="grid grid-cols-2 gap-3">{GOALS.map((g) => <Choice key={g.l} on={goal === g.l} onClick={() => setGoal(goal === g.l ? '' : g.l)} icon={g.i}>{g.l}</Choice>)}</div>
@@ -183,7 +183,9 @@ export default function Setup() {
       body: <div className="space-y-5">
         <div><p className="label">Appearance</p><div className="grid grid-cols-3 gap-2">
           {([['system', 'Auto', 'phone'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as [ThemePref, string, IconName][]).map(([v, l, ic]) =>
-            <Choice key={v} on={theme === v} onClick={() => { setThemePref(v); setTheme(v); }} icon={ic}>{l}</Choice>)}</div></div>
+            <button key={v} type="button" aria-pressed={theme === v} onClick={() => { setThemePref(v); setTheme(v); }}
+              className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl ring-2 transition active:scale-[0.97] ${theme === v ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+              <Svg name={ic} className={`h-6 w-6 ${theme === v ? 'text-[#6d28d9] dark:text-violet-400' : 'text-slate-500'}`} /><span className="text-sm font-semibold">{l}</span></button>)}</div></div>
         <Choice on={remind} onClick={() => setRemind(!remind)} icon="calendar" sub="A friendly nudge each evening to log the day's spending">Daily reminders</Choice>
         <Choice on={sound} onClick={() => setSound(!sound)} icon={sound ? 'volume' : 'mute'} sub="A short chime when you add something">Sounds</Choice>
       </div> },

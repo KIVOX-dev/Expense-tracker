@@ -84,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {tabs.map((t) => (
             <NavLink key={t.to} to={t.to} end={t.to === '/'}
               className={({ isActive }) => `flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${isActive ? 'text-violet-600 dark:text-violet-400' : 'text-slate-500'}`}>
-              <Icon d={t.icon} /><span>{t.label}</span>
+              {({ isActive }) => <><span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${isActive ? 'tab-pop bg-violet-100 dark:bg-violet-950/70' : ''}`}><Icon d={t.icon} /></span><span>{t.label}</span></>}
             </NavLink>
           ))}
         </div>

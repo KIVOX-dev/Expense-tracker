@@ -77,6 +77,8 @@ walletsRouter.get('/:id/ledger', async (req, res) => {
     .sort({ occurredAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean();
   const txns = await Transaction.find({ _id: { $in: entries.map((e) => e.txnId) } }).lean();
   const tm = new Map(txns.map((t) => [String(t._id), t]));
-  res.json({ openingBalancePaise: w.openingBalancePaise, page, limit,
+  // a linked wallet shows its bank's opening balance (its own is ignored while linked)
+  const root = group.length > 1 ? await Wallet.findOne({ _id: { $in: group }, userId: req.userId, linkedWalletId: null }).lean() : null;
+  res.json({ openingBalancePaise: (root || w).openingBalancePaise, page, limit,
     entries: entries.map((e) => ({ ...e, transaction: tm.get(String(e.txnId)) })) });
 });

@@ -464,6 +464,29 @@ to start in production without real JWT secrets. Set `CORS_ORIGINS` to your Verc
 
 ---
 
+## Reminders
+
+Daily push reminders ("You haven't logged anything today", today's total, budget warnings, payday)
+are sent at the times each user picks: 9:00 AM, 1:30 PM and/or 8:00 PM IST.
+
+How it works: the phone subscribes through `web/public/sw.js`; the API stores the subscription; the
+GitHub Action `.github/workflows/reminders.yml` calls the API at those times (the free Render plan
+sleeps, so it can't keep its own timer). Each user gets at most one reminder per time slot per day.
+
+**Setup (once):**
+
+1. Generate keys: `cd backend && npx web-push generate-vapid-keys` (already done for local `.env`).
+2. In **Render → Environment**, add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
+   (your app URL) and `REMINDER_SECRET` (a long random string). Copy them from `backend/.env`.
+3. In **GitHub → Settings → Secrets and variables → Actions**, add `API_URL` (your Render URL) and
+   `REMINDER_SECRET` (the same value as on Render).
+4. In the app: **Settings → Reminders → Daily reminders**, allow notifications, then **Send a test reminder**.
+   To test the schedule, run the **Reminders** workflow manually from the GitHub Actions tab.
+
+On iPhone, web notifications only work after **Share → Add to Home Screen** (iOS 16.4+).
+
+---
+
 ## Troubleshooting
 
 **`querySrv ECONNREFUSED` when the API starts.** Node's DNS resolver on some Windows setups refuses the

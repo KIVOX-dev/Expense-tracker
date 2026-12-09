@@ -69,7 +69,7 @@ export default function Transactions() {
         </button>} />
       <div className="relative">
         <Icon d="M11 19a8 8 0 100-16 8 8 0 000 16zm10 2l-4.3-4.3" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-        <input type="search" enterKeyHint="search" className="input bg-white pl-11 dark:bg-slate-900" placeholder="Search tea, petrol, shop…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" enterKeyHint="search" autoFocus={new URLSearchParams(location.search).has('focus')} className="input bg-white pl-11 dark:bg-slate-900" placeholder="Search tea, petrol, shop…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4">
         {TYPES.map((t) => <button key={t.v} onClick={() => setType(t.v)} className={`chip ${type === t.v ? 'chip-on' : 'bg-white dark:bg-slate-900'}`}>{t.l}</button>)}
