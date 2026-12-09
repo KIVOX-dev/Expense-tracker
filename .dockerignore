@@ -1,0 +1,6 @@
+# Root build context: send only what the API image needs (never .env files or node_modules).
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/tsconfig.json
+!backend/src/
