@@ -149,7 +149,18 @@ export async function restoreTransaction(userId: Types.ObjectId, id: string, s?:
   return txn;
 }
 
-/** Balances are always derived from the ledger, never from client-supplied values. */
+/** A UPI/GPay wallet linked to a bank has no money of its own: it pools with that bank. */
+function linkTarget(w: any, byId: Map<string, any>) {
+  const t = w.linkedWalletId ? String(w.linkedWalletId) : null;
+  if (!t || t === String(w._id)) return null;
+  const target = byId.get(t);
+  return target && !target.linkedWalletId ? t : null; // one level only
+}
+
+/**
+ * Balances are always derived from the ledger, never from client-supplied values.
+ * Linked wallets share their bank's pooled balance (bank + everything recorded on wallets linked to it).
+ */
 export async function walletBalances(userId: Types.ObjectId, upTo?: Date) {
   const wallets = await Wallet.find({ userId }).lean();
   const match: any = { userId, voidedAt: null };
@@ -158,7 +169,26 @@ export async function walletBalances(userId: Types.ObjectId, upTo?: Date) {
     { $match: match }, { $group: { _id: '$walletId', total: { $sum: '$deltaPaise' } } },
   ]);
   const map = new Map(sums.map((x) => [String(x._id), x.total as number]));
-  return wallets.map((w) => ({ ...w, balancePaise: w.openingBalancePaise + (map.get(String(w._id)) || 0) }));
+  const byId = new Map(wallets.map((w) => [String(w._id), w]));
+  const own = new Map(wallets.map((w) => [String(w._id), w.openingBalancePaise + (map.get(String(w._id)) || 0)]));
+  const pooled = new Map<string, number>();
+  for (const w of wallets) {
+    const key = linkTarget(w, byId) || String(w._id);
+    pooled.set(key, (pooled.get(key) || 0) + own.get(String(w._id))!);
+  }
+  return wallets.map((w) => {
+    const target = linkTarget(w, byId);
+    return { ...w, ownBalancePaise: own.get(String(w._id))!, balancePaise: pooled.get(target || String(w._id)) || 0, sharesBalanceWith: target };
+  });
+}
+
+/** Wallet ids whose entries make up this wallet's pooled balance (the bank plus wallets linked to it). */
+export async function walletGroup(userId: Types.ObjectId, walletId: string) {
+  const wallets = await Wallet.find({ userId }).lean();
+  const byId = new Map(wallets.map((w) => [String(w._id), w]));
+  const w = byId.get(walletId); if (!w) throw new HttpError(404, 'wallet not found');
+  const root = linkTarget(w, byId) || walletId;
+  return wallets.filter((x) => String(x._id) === root || linkTarget(x, byId) === root).map((x) => x._id);
 }
 
 export async function walletBalance(userId: Types.ObjectId, walletId: string) {

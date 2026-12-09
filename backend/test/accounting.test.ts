@@ -190,3 +190,67 @@ describe('sessions stay signed in', () => {
     await api.post('/api/auth/login').send({ email: 'a@b.com', password: 'wrongpass1' }).expect(401);
   });
 });
+
+describe('first-run setup', () => {
+  it('applies profile, wallets, budget and goal in one request', async () => {
+    const u = (await api.post('/api/auth/register').send({ email: 'new@user.com', password: 'password123', name: 'New' })).body;
+    const h = { Authorization: `Bearer ${u.accessToken}` };
+    expect((await api.get('/api/me').set(h)).body.settings.onboardedAt).toBeUndefined();
+    const ws = (await api.get('/api/wallets').set(h)).body.wallets;
+    const id = (n: string) => ws.find((w: any) => w.name === n)._id;
+    await api.post('/api/me/onboarding').set(h).send({
+      profile: { name: 'Kavi', occupation: 'salaried', incomeRange: '30-50k', salaryDay: '1', favouriteCategories: ['Food'] },
+      wallets: [
+        { id: id('Cash'), active: true, openingBalancePaise: 200000 },
+        { id: id('Google Pay / UPI'), active: true, name: 'PhonePe' },
+        { id: id('Primary Bank Account'), active: true, name: 'SBI Account', bankName: 'SBI', openingBalancePaise: 5000000 },
+        { id: id('Credit Card'), active: false },
+      ],
+      monthlyBudgetPaise: 2000000, goal: { name: 'Emergency fund', targetPaise: 5000000 },
+    }).expect(200);
+    const me = (await api.get('/api/me').set(h)).body;
+    expect(me.name).toBe('Kavi');
+    expect(me.settings).toMatchObject({ occupation: 'salaried', incomeRange: '30-50k' });
+    expect(me.settings.onboardedAt).toBeTruthy();
+    const after = (await api.get('/api/wallets').set(h)).body;
+    expect(after.wallets.find((w: any) => w.name === 'SBI Account').balancePaise).toBe(5000000);
+    expect(after.wallets.find((w: any) => w.name === 'PhonePe')).toBeTruthy();
+    expect(after.wallets.find((w: any) => w.name === 'Credit Card').active).toBe(false);
+    expect((await api.get('/api/budgets').set(h)).body[0].amountPaise).toBe(2000000);
+    expect((await api.get('/api/goals').set(h)).body[0].name).toBe('Emergency fund');
+    // someone else's wallet is rejected
+    await api.post('/api/me/onboarding').set(h).send({ wallets: [{ id: W['Cash'], active: false }] }).expect(400);
+  });
+});
+
+describe('linked UPI wallets share the bank balance', () => {
+  it('pools balances, counts them once, and unlinks cleanly', async () => {
+    const u = (await api.post('/api/auth/register').send({ email: 'link@user.com', password: 'password123' })).body;
+    const h = { Authorization: `Bearer ${u.accessToken}` };
+    const ws = (await api.get('/api/wallets').set(h)).body.wallets;
+    const id = (n: string) => ws.find((w: any) => w.name === n)._id;
+    const gpay = id('Google Pay / UPI'), bank = id('Primary Bank Account');
+    await api.put(`/api/wallets/${gpay}`).set(h).send({ openingBalancePaise: 600, linkedWalletId: bank }).expect(200);
+    await api.put(`/api/wallets/${bank}`).set(h).send({ openingBalancePaise: 100000 }).expect(200);
+    await api.post('/api/expenses').set(h).send({ amountPaise: 30000, walletId: gpay, category: 'Food' }).expect(201);
+    let r = (await api.get('/api/wallets').set(h)).body;
+    const bal = (wid: string) => r.wallets.find((w: any) => w._id === wid).balancePaise;
+    expect(bal(bank)).toBe(100000 + 600 - 30000);   // GPay spend comes out of the bank
+    expect(bal(gpay)).toBe(bal(bank));              // GPay shows the bank's balance
+    expect(r.byTypePaise.bank).toBe(70600);
+    expect(r.byTypePaise.upi ?? 0).toBe(0);         // not double counted
+    const ledger = (await api.get(`/api/wallets/${bank}/ledger`).set(h)).body.entries;
+    expect(ledger).toHaveLength(1);                 // bank history includes the GPay payment
+    const closing = (await api.get('/api/closing').set(h)).body;
+    expect(closing.find((c: any) => c.walletId === gpay)).toBeUndefined();
+    expect(closing.find((c: any) => c.walletId === bank).expectedClosingPaise).toBe(70600);
+    // invalid links
+    await api.put(`/api/wallets/${bank}`).set(h).send({ linkedWalletId: bank }).expect(400);
+    await api.put(`/api/wallets/${bank}`).set(h).send({ linkedWalletId: gpay }).expect(400);
+    // unlink separates them again
+    await api.put(`/api/wallets/${gpay}`).set(h).send({ linkedWalletId: null }).expect(200);
+    r = (await api.get('/api/wallets').set(h)).body;
+    expect(bal(gpay)).toBe(600 - 30000);
+    expect(bal(bank)).toBe(100000);
+  });
+});

@@ -28,10 +28,18 @@ async function closingFor(userId: any, date: string) {
   const txns = await Transaction.find({ _id: { $in: entries.filter((e) => e.localDate === date).map((e) => e.txnId) } }).select('type').lean();
   const tt = new Map(txns.map((t) => [String(t._id), t.type]));
   const saved = await DailyClosing.find({ userId, date }).lean();
-  return wallets.map((w) => {
-    const mine = entries.filter((e) => String(e.walletId) === String(w._id));
-    const opening = w.openingBalancePaise + mine.filter((e) => e.localDate! < date).reduce((a, e) => a + e.deltaPaise, 0);
-    const today = mine.filter((e) => e.localDate === date);
+  // UPI wallets linked to a bank are folded into that bank's row (they share one balance)
+  const all = await Wallet.find({ userId }).lean();
+  const byId = new Map(all.map((w) => [String(w._id), w]));
+  const target = (w: any) => { const t = w.linkedWalletId && byId.get(String(w.linkedWalletId)); return t && !t.linkedWalletId && String(t._id) !== String(w._id) ? String(t._id) : null; };
+  return wallets.filter((w) => !target(w)).map((w) => {
+    const members = all.filter((x) => String(x._id) === String(w._id) || target(x) === String(w._id));
+    const ids = new Set(members.map((x) => String(x._id)));
+    // transfers between the bank and its own linked UPI wallet cancel out, so they are ignored
+    const mine = entries.filter((e) => ids.has(String(e.walletId)));
+    const opening = members.reduce((a, x) => a + x.openingBalancePaise, 0) + mine.filter((e) => e.localDate! < date).reduce((a, e) => a + e.deltaPaise, 0);
+    const internal = new Set(mine.filter((e) => e.localDate === date).map((e) => String(e.txnId)).filter((id, i, arr) => arr.indexOf(id) !== i));
+    const today = mine.filter((e) => e.localDate === date && !internal.has(String(e.txnId)));
     const sum = (t: string, sign?: number) => today.filter((e) => tt.get(String(e.txnId)) === t && (!sign || Math.sign(e.deltaPaise) === sign)).reduce((a, e) => a + e.deltaPaise, 0);
     const income = sum('income'), expense = -sum('expense'), tin = sum('transfer', 1), tout = -sum('transfer', -1), adj = sum('adjustment');
     const s = saved.find((x) => String(x.walletId) === String(w._id));

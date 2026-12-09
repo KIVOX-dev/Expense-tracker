@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, clearTokens } from '../api';
 import { CategoryTile, Svg } from '../icons';
 import { celebrate, SOUND_KEY } from '../celebrate';
+import { getTheme, setTheme, type ThemePref } from '../theme';
 import { Category, ErrorBox, Header, Icon, notifyChanged, Segmented, Sheet, toast, useApi } from '../ui';
 
 function Row({ label, hint, to, onClick, danger }: { label: string; hint?: string; to?: string; onClick?: () => void; danger?: boolean }) {
@@ -51,12 +52,12 @@ function Categories({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export default function Settings() {
   const nav = useNavigate();
-  const [dark, setDark] = useState(document.documentElement.classList.contains('dark'));
+  const [pref, setPref] = useState<ThemePref>(getTheme());
   const [cats, setCats] = useState(false);
   const [sound, setSound] = useState(localStorage.getItem(SOUND_KEY) !== 'off');
   const models = useApi<{ provider: string; model: string; available: boolean }[]>('/ai/models');
 
-  function theme(d: boolean) { setDark(d); document.documentElement.classList.toggle('dark', d); localStorage.setItem('et_theme', d ? 'dark' : 'light'); }
+  function theme(p: ThemePref) { setPref(p); setTheme(p); }
   async function logout() {
     try { await api('/auth/logout', { method: 'POST', body: { refreshToken: localStorage.getItem('et_refresh') } }); } catch { /* ignore */ }
     clearTokens(); sessionStorage.clear(); nav('/login', { replace: true });
@@ -67,7 +68,8 @@ export default function Settings() {
       <Header title="Settings" />
       <section className="card mb-4 space-y-3">
         <span className="label">Appearance</span>
-        <Segmented value={dark ? 'dark' : 'light'} onChange={(v) => theme(v === 'dark')} options={[{ value: 'light', label: <><Svg name="sun" className="h-4 w-4" />Light</> }, { value: 'dark', label: <><Svg name="moon" className="h-4 w-4" />Dark</> }]} />
+        <Segmented value={pref} onChange={theme} options={[{ value: 'system', label: <><Svg name="phone" className="h-4 w-4" />Auto</> }, { value: 'light', label: <><Svg name="sun" className="h-4 w-4" />Light</> }, { value: 'dark', label: <><Svg name="moon" className="h-4 w-4" />Dark</> }]} />
+        <p className="text-xs text-slate-500">Auto follows your phone's light or dark mode.</p>
         <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Success sound</span><input type="checkbox" className="h-5 w-5 accent-violet-600" checked={sound} onChange={(e) => { setSound(e.target.checked); localStorage.setItem(SOUND_KEY, e.target.checked ? 'on' : 'off'); }} /></label>
         <button className="btn-ghost w-full" onClick={() => celebrate({ kind: 'expense', amountPaise: 2000, subtitle: 'Preview · Tea · Cash' })}>Preview success animation</button>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Currency</span><span className="font-medium">INR (₹)</span></div>
@@ -83,15 +85,20 @@ export default function Settings() {
         <Row label="Export reports" hint="CSV or PDF from Analytics" to="/analytics" />
       </section>
       <section className="card mb-4">
-        <span className="label">AI models</span>
-        {!models.data?.length ? <p className="text-sm text-slate-500">AI isn't configured on the server. Everything else works without it.</p> : (
-          <ul className="space-y-2 text-sm">{models.data.map((m) => <li key={m.provider + m.model} className="flex items-center justify-between gap-2"><span className="truncate">{m.model}</span><span className={`shrink-0 text-xs font-semibold ${m.available ? 'text-emerald-600' : 'text-amber-600'}`}>{m.available ? 'Available' : 'Cooling down'}</span></li>)}</ul>
+        <span className="label">AI assistant</span>
+        {!models.data?.length ? <p className="text-sm text-slate-500">Not set up on the server. Everything else works without it.</p> : (
+          <div className="flex items-center justify-between text-sm">
+            <span>Ask questions about your spending</span>
+            {models.data.some((m) => m.available)
+              ? <span className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-emerald-600"><span className="h-2 w-2 rounded-full bg-emerald-500" />Ready</span>
+              : <span className="shrink-0 text-xs font-semibold text-amber-600">Busy, try later</span>}
+          </div>
         )}
       </section>
       <section className="card divide-y divide-slate-100 overflow-hidden p-0 dark:divide-slate-800">
         <Row label="Sign out" onClick={logout} danger />
       </section>
-      <p className="mt-6 text-center text-xs text-slate-400">My Expense Tracker · v1.0</p>
+      <p className="mt-6 text-center text-xs text-slate-400">Expense Tracker · v1.0</p>
       <Categories open={cats} onClose={() => setCats(false)} />
     </>
   );

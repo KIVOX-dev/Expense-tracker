@@ -7,7 +7,7 @@ import { summary } from '../services/reports';
 import { addDays, monthRange, todayLocal } from '../services/time';
 
 export const aiRouter = Router();
-const rs = (p: number) => `₹${(p / 100).toFixed(2)}`;
+const rs = (p: number) => (p < 0 ? '-' : '') + '₹' + (Math.abs(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 aiRouter.get('/models', (_req, res) => res.json(availability()));
 aiRouter.get('/usage', async (req, res) => {
@@ -28,12 +28,15 @@ async function context(userId: any, tz: string, from?: string, to?: string) {
   const wallets = await walletBalances(userId);
   const sums = await Promise.all(periods.map(([, r]) => summary(userId, r.from, r.to)));
   const budgets = await Budget.find({ userId }).lean();
+  const st = ((await User.findById(userId).select('settings').lean())?.settings || {}) as Record<string, string>;
+  const profileLine = 'Profile: ' + ([st.occupation && `occupation=${st.occupation}`, st.incomeRange && `monthly income range=${st.incomeRange}`, st.salaryDay && `salary day=${st.salaryDay}`].filter(Boolean).join(', ') || 'not provided');
   const text = [
     `Today: ${today} (${tz}). Currency INR.`,
     'Wallet balances: ' + wallets.filter((w) => w.active).map((w) => `${w.name}=${rs(w.balancePaise)}`).join('; '),
     ...periods.map(([n, r], i) => { const s = sums[i];
       return `Period ${n} (${r.from}..${r.to}): expense=${rs(s.expensePaise)}, income=${rs(s.incomePaise)}; categories: ` +
         s.categories.slice(0, 15).map((c) => `${c.category}=${rs(c.totalPaise)}`).join(', ') + (n === 'last_30_days' ? '; daily: ' + s.daily.map((d) => `${d.date}:${rs(d.expensePaise)}`).join(',') : ''); }),
+    profileLine,
     'Budgets: ' + (budgets.map((b) => `${b.period}${b.category ? '/' + b.category : ''}=${rs(b.amountPaise)}`).join('; ') || 'none'),
   ].join('\n');
   return { text, periods: periods.map(([n, r]) => ({ name: n, ...r })) };
@@ -44,7 +47,20 @@ aiRouter.post('/chat', async (req, res) => {
     history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string() })).max(10).optional() }).parse(req.body);
   const tz = (await User.findById(req.userId).select('timezone'))?.timezone || 'Asia/Kolkata';
   const ctx = await context(req.userId, tz, b.from, b.to);
-  const system = `You are a personal finance assistant. Answer ONLY from the data below. If the data does not contain the answer (e.g. a single subcategory like "tea"), say what you can and cannot see; never invent amounts, balances or records. State which period you used. You cannot create, edit or delete records; if asked, tell the user to do it in the app.\n\n${ctx.text}`;
+  const system = [
+    'You are a friendly personal finance assistant inside an expense-tracking app.',
+    'RULES: Answer ONLY from the data below. Never invent amounts, balances or records. If the data cannot answer the question (e.g. a single subcategory like "tea"), say what you can see and what you cannot.',
+    'You cannot create, edit or delete records; if asked, tell the user to do it in the app.',
+    'FORMAT (rendered as Markdown on a phone screen):',
+    '- Lead with the direct answer in one short sentence, with the key amount in **bold**.',
+    '- Write money as ₹ with Indian digit grouping, e.g. ₹1,23,456.00 — exactly as it appears in the data.',
+    '- For breakdowns use a short bullet list ("- **Food**: ₹2,310.00"), at most 6 items, largest first. Use a table only when comparing two periods.',
+    '- End with the period used in italics, e.g. *Period: 1–31 Dec 2026*.',
+    '- Keep it under 120 words. No preamble like "Based on the data", no headings for short answers.',
+    '- For greetings or small talk, reply in one friendly line and suggest a question you can answer.',
+    '',
+    ctx.text,
+  ].join('\n');
   try {
     const out = await chat(req.userId, [{ role: 'system', content: system }, ...(b.history || []), { role: 'user', content: b.message }], b.model);
     res.json({ answer: out.text, model: out.model, provider: out.provider, sourcePeriods: ctx.periods });

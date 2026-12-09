@@ -21,7 +21,7 @@ export function useApi<T>(path: string | null) {
   return { data, error, loading, reload: load };
 }
 
-export type Wallet = { _id: string; name: string; type: string; balancePaise: number; openingBalancePaise: number; active: boolean; nickname?: string; bankName?: string; upiId?: string; linkedWalletId?: string };
+export type Wallet = { _id: string; name: string; type: string; balancePaise: number; openingBalancePaise: number; active: boolean; nickname?: string; bankName?: string; upiId?: string; linkedWalletId?: string; sharesBalanceWith?: string | null };
 export type Txn = { _id: string; type: 'expense' | 'income' | 'transfer' | 'adjustment'; amountPaise: number; walletId: string; toWalletId?: string; category?: string; subcategory?: string; description?: string; merchant?: string; notes?: string; tags?: string[]; paymentMethod?: string; occurredAt: string; localDate: string; localTime?: string; status: string; version: number };
 export type Category = { _id: string; name: string; kind: 'expense' | 'income'; subcategories: string[] };
 

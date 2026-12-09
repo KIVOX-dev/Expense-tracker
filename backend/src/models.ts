@@ -126,3 +126,11 @@ export const Achievement = mongoose.model('Achievement', new Schema({
   key: { type: String, required: true },
   unlockedAt: { type: Date, default: Date.now },
 }, opts).index({ userId: 1, key: 1 }, { unique: true }));
+
+/** A browser/phone that agreed to receive push notifications. */
+export const PushSub = mongoose.model('PushSub', new Schema({
+  userId: { ...oid('User', true), index: true },
+  endpoint: { type: String, required: true, unique: true },
+  keys: { p256dh: String, auth: String },
+  userAgent: String,
+}, opts));

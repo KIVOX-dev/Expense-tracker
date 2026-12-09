@@ -22,7 +22,7 @@ function WalletForm({ wallet, open, onClose, wallets }: { wallet: Wallet | null;
     const p = toPaise(f.opening.replace('-', ''));
     if (!f.name.trim() || Number.isNaN(p)) return setErr('Name and a valid opening balance are required');
     setBusy(true);
-    const body = { name: f.name.trim(), type: f.type, openingBalancePaise: negative ? -p : p, nickname: f.nickname || undefined, bankName: f.bankName || undefined, upiId: f.upiId || undefined, linkedWalletId: f.linkedWalletId || undefined, active: f.active };
+    const body = { name: f.name.trim(), type: f.type, openingBalancePaise: negative ? -p : p, nickname: f.nickname || undefined, bankName: f.bankName || undefined, upiId: f.upiId || undefined, linkedWalletId: f.linkedWalletId || null, active: f.active };
     try { await api(wallet ? `/wallets/${wallet._id}` : '/wallets', { method: wallet ? 'PUT' : 'POST', body }); toast('Wallet saved'); notifyChanged(); onClose(); }
     catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
@@ -32,8 +32,8 @@ function WalletForm({ wallet, open, onClose, wallets }: { wallet: Wallet | null;
       <div className="space-y-4">
         <label className="block"><span className="label">Name</span><input className="input" value={f.name} onChange={(e) => set('name', e.target.value)} /></label>
         <div><span className="label">Type</span><div className="flex flex-wrap gap-2">{TYPES.map(([v, l]) => <button key={v} onClick={() => set('type', v)} className={`chip inline-flex items-center gap-1.5 ${f.type === v ? 'chip-on' : ''}`}><Svg name={walletIcon(v)} className="h-4 w-4" />{l}</button>)}</div></div>
-        <label className="block"><span className="label">Opening balance (₹)</span><input inputMode="decimal" className="input" value={f.opening} onChange={(e) => set('opening', e.target.value)} />
-          {wallet && <span className="mt-1 block text-xs text-slate-500">Changing this is recorded in the audit history.</span>}</label>
+        {f.type === 'upi' && f.linkedWalletId ? null : <label className="block"><span className="label">Opening balance (₹)</span><input inputMode="decimal" className="input" value={f.opening} onChange={(e) => set('opening', e.target.value)} />
+          {wallet && <span className="mt-1 block text-xs text-slate-500">Changing this is recorded in the audit history.</span>}</label>}
         <div className="grid grid-cols-2 gap-3">
           <label><span className="label">Nickname</span><input className="input" value={f.nickname} onChange={(e) => set('nickname', e.target.value)} /></label>
           <label><span className="label">Bank</span><input className="input" value={f.bankName} onChange={(e) => set('bankName', e.target.value)} /></label>
@@ -45,7 +45,7 @@ function WalletForm({ wallet, open, onClose, wallets }: { wallet: Wallet | null;
               <option value="">Not linked (tracked separately)</option>
               {wallets.filter((w) => w.type === 'bank').map((w) => <option key={w._id} value={w._id}>{w.name}</option>)}
             </select>
-            <span className="mt-1 block text-xs text-slate-500">GPay spends from a bank account. Link it so the same money isn't counted twice in your type totals.</span></label>
+            <span className="mt-1 block text-xs text-slate-500">GPay spends from your bank account. When linked, payments made with it come out of that bank, and both show the same balance.</span></label>
         </>}
         {wallet && <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Active</span><input type="checkbox" className="h-5 w-5 accent-violet-600" checked={f.active} onChange={(e) => set('active', e.target.checked)} /></label>}
         <ErrorBox msg={err} />
@@ -108,8 +108,8 @@ export default function Wallets() {
             <button key={w._id} onClick={() => setLedger(w)} className="card flex w-full items-center gap-3 text-left active:scale-[0.99]">
               <WalletTile type={w.type} size="lg" />
               <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{w.nickname || w.name}</span>
-                <span className="block truncate text-xs text-slate-500">{[w.bankName, w.upiId, w.linkedWalletId && `linked to ${list.find((x) => x._id === w.linkedWalletId)?.name}`].filter(Boolean).join(' · ') || TYPES.find(([v]) => v === w.type)?.[1]}</span></span>
-              <span className={`font-bold tabular-nums ${w.balancePaise < 0 ? 'text-rose-600' : ''}`}>{inr(w.balancePaise)}</span>
+                <span className="block truncate text-xs text-slate-500">{w.sharesBalanceWith ? `Uses ${list.find((x) => x._id === w.sharesBalanceWith)?.name} balance` : [w.bankName, w.upiId].filter(Boolean).join(' · ') || TYPES.find(([v]) => v === w.type)?.[1]}</span></span>
+              <span className={`font-bold tabular-nums ${w.sharesBalanceWith ? 'text-slate-400' : w.balancePaise < 0 ? 'text-rose-600' : ''}`}>{inr(w.balancePaise)}</span>
             </button>
           ))}
           {inactive.length > 0 && <p className="px-1 pt-3 text-xs font-bold uppercase text-slate-500">Inactive</p>}

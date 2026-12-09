@@ -14,6 +14,7 @@ import { categoriesRouter, closingRouter } from './routes/misc';
 import { aiRouter } from './routes/ai';
 import { syncRouter } from './routes/sync';
 import { achievementsRouter, goalsRouter } from './routes/goals';
+import { profileRouter } from './routes/profile';
 
 export function createApp() {
   const app = express();
@@ -42,6 +43,7 @@ export function createApp() {
   secured.use('/sync', syncRouter);
   secured.use('/goals', goalsRouter);
   secured.use('/achievements', achievementsRouter);
+  secured.use('/me', profileRouter);
   app.use('/api', secured);
   app.use(errorHandler);
   return app;

@@ -68,7 +68,12 @@ export function TxnSheet({ open, onClose, edit, initialType = 'expense' }: { ope
     if (open && wallets.length && !wallets.some((w) => w._id === walletId)) setWalletId(wallets.find((w) => w.active)?._id || '');
   }, [open, wallets, walletId]);
 
-  const catList = useMemo(() => (cats || []).filter((c) => c.kind === type), [cats, type]);
+  // favourites chosen during setup come first, in the order picked
+  const catList = useMemo(() => {
+    const fav: string[] = JSON.parse(localStorage.getItem('et_fav_cats') || '[]');
+    const rank = (n: string) => (fav.includes(n) ? fav.indexOf(n) : 99);
+    return (cats || []).filter((c) => c.kind === type).sort((a, b) => rank(a.name) - rank(b.name));
+  }, [cats, type]);
   const subs = catList.find((c) => c.name === category)?.subcategories || [];
 
   async function save() {

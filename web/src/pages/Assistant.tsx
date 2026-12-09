@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
+import { Markdown } from '../markdown';
 import { Header, Icon } from '../ui';
 
 type Msg = { role: 'user' | 'assistant'; content: string; meta?: string; error?: boolean };
@@ -18,7 +19,7 @@ export default function Assistant() {
     setMsgs((m) => [...m, { role: 'user', content: q }]); setText(''); setBusy(true);
     try {
       const r = await api<{ answer: string; model: string; sourcePeriods: { name: string; from: string; to: string }[] }>('/ai/chat', { method: 'POST', body: { message: q, history } });
-      setMsgs((m) => [...m, { role: 'assistant', content: r.answer, meta: `Based on your records · ${r.model.split('/').pop()}` }]);
+      setMsgs((m) => [...m, { role: 'assistant', content: r.answer, meta: 'Based on your records' }]);
     } catch (err: any) {
       setMsgs((m) => [...m, { role: 'assistant', content: `${err.message}. Your tracking and reports still work without AI.`, error: true }]);
     } finally { setBusy(false); }
@@ -38,8 +39,9 @@ export default function Assistant() {
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
-            <div className={`max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-violet-600 text-white' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
-              {m.content}{m.meta && <p className="mt-2 text-[11px] text-slate-400">{m.meta}</p>}
+            <div className={`max-w-[88%] rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-violet-600 text-white' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
+              {m.role === 'assistant' && !m.error ? <Markdown text={m.content} /> : <span className="whitespace-pre-wrap">{m.content}</span>}
+              {m.meta && <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] text-slate-400 dark:border-slate-800">{m.meta}</p>}
             </div>
           </div>
         ))}

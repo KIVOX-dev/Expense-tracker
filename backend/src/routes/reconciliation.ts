@@ -2,7 +2,7 @@ import { Router } from 'express';
 import Papa from 'papaparse';
 import { z } from 'zod';
 import { ImportedStatement, Reconciliation, Transaction, Wallet } from '../models';
-import { createTransaction, HttpError, walletBalance, withSession } from '../services/ledger';
+import { createTransaction, HttpError, walletBalance, walletGroup, withSession } from '../services/ledger';
 import { addDays } from '../services/time';
 
 export const reconRouter = Router();
@@ -49,8 +49,12 @@ reconRouter.post('/import', async (req, res) => {
   if (!rows.length) throw new HttpError(400, 'no parsable rows (need date + debit/credit columns)');
 
   const dates = rows.map((r) => r.date!).sort();
-  const existing = await Transaction.find({ userId: req.userId, status: 'active', $or: [{ walletId: b.walletId }, { toWalletId: b.walletId }],
-    localDate: { $gte: addDays(dates[0], -1), $lte: addDays(dates.at(-1)!, 1) } }).lean();
+  // a bank statement also covers payments made through UPI wallets linked to that bank
+  const group = await walletGroup(req.userId, b.walletId);
+  const inGroup = (id: unknown) => group.some((g) => String(g) === String(id));
+  const existing = (await Transaction.find({ userId: req.userId, status: 'active', $or: [{ walletId: { $in: group } }, { toWalletId: { $in: group } }],
+    localDate: { $gte: addDays(dates[0], -1), $lte: addDays(dates.at(-1)!, 1) } }).lean())
+    .filter((t) => !(t.type === 'transfer' && inGroup(t.walletId) && inGroup(t.toWalletId))); // moves inside the group aren't bank movements
   const used = new Set<string>(); const seen = new Set<string>();
   const result = rows.map((r) => {
     const amount = r.debitPaise || r.creditPaise, isDebit = !!r.debitPaise;
@@ -58,7 +62,7 @@ reconRouter.post('/import', async (req, res) => {
     if (seen.has(key)) return { ...r, status: 'duplicate_in_file' as const };
     seen.add(key);
     const m = existing.find((t) => !used.has(String(t._id)) && t.amountPaise === amount && Math.abs(Date.parse(t.localDate) - Date.parse(r.date!)) <= 864e5 &&
-      (isDebit ? (t.type === 'expense' || (t.type === 'transfer' && String(t.walletId) === b.walletId)) : (t.type === 'income' || (t.type === 'transfer' && String(t.toWalletId) === b.walletId))));
+      (isDebit ? (t.type === 'expense' || (t.type === 'transfer' && inGroup(t.walletId))) : (t.type === 'income' || (t.type === 'transfer' && inGroup(t.toWalletId)))));
     if (m) { used.add(String(m._id)); return { ...r, status: 'matched' as const, matchedTxnId: m._id }; }
     return { ...r, status: 'unmatched' as const, suggestion: { type: isDebit ? 'expense' : 'income', amountPaise: amount, walletId: b.walletId, occurredDate: r.date, description: r.description } };
   });

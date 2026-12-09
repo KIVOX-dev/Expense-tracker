@@ -13,7 +13,7 @@ export default function Login() {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
       const r = await api<{ accessToken: string; refreshToken: string }>(`/auth/${mode}`, { method: 'POST', body: { email, password, name: name || undefined, deviceId: deviceId() } });
-      setTokens(r.accessToken, r.refreshToken); nav('/', { replace: true });
+      setTokens(r.accessToken, r.refreshToken); sessionStorage.removeItem('et_onboarded'); nav(mode === 'register' ? '/setup' : '/', { replace: true });
     } catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
 
