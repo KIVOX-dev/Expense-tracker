@@ -1,0 +1,55 @@
+# Local full stack: MongoDB + API + web.  Usage:  docker compose up --build
+# Then open http://localhost:8080
+# AI keys are read from backend/.env if it exists (optional). The database is the local "mongo"
+# container, never your Atlas cluster.
+
+name: expense-tracker
+
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]   # replica set: needed for multi-document transactions
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # initiates the one-node replica set on first start, then reports healthy
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+
+  api:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/expense_tracker?replicaSet=rs0
+      PORT: "4000"
+      NODE_ENV: development          # local stack: allows the built-in dev JWT secrets if none are set
+      CORS_ORIGINS: http://localhost:8080
+      DNS_SERVERS: ""                # not needed inside Docker
+    ports:
+      - "4000:4000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: ""             # same origin; nginx proxies /api to the api service
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongo-data:

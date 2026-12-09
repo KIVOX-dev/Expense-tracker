@@ -1,5 +1,11 @@
 node_modules
 dist
+coverage
+test
+scripts
+*.md
 .env
 .env.*
 !.env.example
+vitest.config.ts
+dev-db.mjs

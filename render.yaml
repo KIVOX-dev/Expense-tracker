@@ -1,0 +1,32 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# Secrets marked "sync: false" are asked for in the dashboard and are never stored in git.
+services:
+  - type: web
+    name: expense-tracker-api
+    runtime: docker
+    rootDir: backend              # the Dockerfile lives in backend/, not the repo root
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    region: singapore             # closest Render region to India
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # deploy only after the GitHub Actions checks pass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Kolkata
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false               # your Vercel URL, e.g. https://your-app.vercel.app
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODELS
+        sync: false
+      - key: AI_EXTRA_PROVIDERS
+        sync: false
