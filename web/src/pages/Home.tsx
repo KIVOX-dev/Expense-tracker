@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { enableReminders, isSubscribed, needsInstallOnIOS, shouldNudge, snoozeNudge } from '../reminders';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { inr } from '../api';
 import { TransferSheet, TxnSheet } from '../sheets';
-import { ErrorBox, Fab, Icon, Logo, Spinner, Txn, useApi, Wallet } from '../ui';
+import { ErrorBox, Fab, Icon, Logo, Spinner, toast, Txn, useApi, Wallet } from '../ui';
 import { Svg, TxnTile } from '../icons';
 
 export const COLORS = ['#6d28d9', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b'];
@@ -36,6 +37,20 @@ export default function Home() {
   const badges = useApi<{ streak: number; achievements: { unlocked: boolean }[] }>('/achievements');
   const budgets = useApi<{ period: string; category?: string; remainingPaise: number; percentUsed: number }[]>('/budgets');
   const [sheet, setSheet] = useState<'expense' | 'income' | 'transfer' | null>(null);
+  // tapping a reminder notification opens the app at /?add=expense
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const add = params.get('add');
+    if (add === 'expense' || add === 'income') { setSheet(add); setParams({}, { replace: true }); }
+  }, [params]);
+  const [nudge, setNudge] = useState(false);
+  useEffect(() => { if (shouldNudge()) isSubscribed().then((on) => setNudge(!on)); }, []);
+  async function turnOnReminders() {
+    if (needsInstallOnIOS()) { toast('On iPhone: tap Share, then "Add to Home Screen", and open the app from there.'); return; }
+    const r = await enableReminders().catch(() => 'unavailable' as const);
+    toast(r === 'on' ? "Reminders on. We'll nudge you to log your spending." : r === 'denied' ? 'Notifications are blocked. Allow them in your browser settings.' : r === 'unsupported' ? "This browser doesn't support notifications." : 'Reminders are not available right now.');
+    snoozeNudge(); setNudge(false);
+  }
   const [edit, setEdit] = useState<Txn | null>(null);
   const [hide, setHide] = useState(localStorage.getItem('et_hide') === '1');
   const w = wallets.data;
@@ -93,6 +108,20 @@ export default function Home() {
           </button>
         ))}
       </section>
+
+      {nudge && (
+        <section className="mt-4 flex items-center gap-3 rounded-3xl bg-gradient-to-r from-amber-100 to-orange-100 p-4 dark:from-amber-950/60 dark:to-orange-950/60">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-500 text-white"><Svg name="calendar" className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold leading-tight">Never miss an expense</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">Get a quick reminder to log your spending each day.</p>
+            <div className="mt-2 flex gap-2">
+              <button onClick={turnOnReminders} className="min-h-9 rounded-xl bg-amber-500 px-3 text-sm font-semibold text-white active:scale-95">Turn on</button>
+              <button onClick={() => { snoozeNudge(); setNudge(false); }} className="min-h-9 rounded-xl px-3 text-sm font-semibold text-slate-600 dark:text-slate-300">Later</button>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="mt-4 grid grid-cols-2 gap-3">
         <div className="card"><p className="text-xs text-slate-500">Spent today</p><p className="mt-1 text-xl font-bold tabular-nums text-rose-600">{money(today.data?.expensePaise)}</p><p className="text-xs text-slate-500">Income {money(today.data?.incomePaise)}</p></div>

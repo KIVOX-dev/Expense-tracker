@@ -4,6 +4,7 @@ import { api, clearTokens } from '../api';
 import { CategoryTile, Svg } from '../icons';
 import { celebrate, SOUND_KEY } from '../celebrate';
 import { getTheme, setTheme, type ThemePref } from '../theme';
+import RemindersCard from './RemindersCard';
 import { Category, ErrorBox, Header, Icon, notifyChanged, Segmented, Sheet, toast, useApi } from '../ui';
 
 function Row({ label, hint, to, onClick, danger }: { label: string; hint?: string; to?: string; onClick?: () => void; danger?: boolean }) {
@@ -75,6 +76,7 @@ export default function Settings() {
         <div className="flex justify-between text-sm"><span className="text-slate-500">Currency</span><span className="font-medium">INR (₹)</span></div>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Timezone</span><span className="font-medium">Asia/Kolkata</span></div>
       </section>
+      <RemindersCard />
       <section className="card mb-4 divide-y divide-slate-100 overflow-hidden p-0 dark:divide-slate-800">
         <Row label="Categories" hint="Add, rename or remove" onClick={() => setCats(true)} />
         <Row label="Wallets" hint="Accounts & opening balances" to="/wallets" />

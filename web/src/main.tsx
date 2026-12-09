@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
 import { initTheme } from './theme';
+import { registerSW } from './reminders';
 initTheme();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>);
 
@@ -15,3 +16,6 @@ requestAnimationFrame(() => {
     s.classList.add('hide'); setTimeout(() => s.remove(), 400);
   }, Math.max(0, 1300 - performance.now()));
 });
+
+// service worker: needed for reminder notifications
+registerSW()?.catch(() => {});
