@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/logo.png" alt="ExpenseTracker" width="460"></p>
+<p align="center"><img src="docs/logo.png" alt="PisaPal" width="360"></p>
 
-# Expense Tracker
+# PisaPal
 
-A personal finance app for tracking expenses, income and wallet balances in Indian Rupees. It keeps
+PisaPal is a personal finance app for tracking expenses, income and wallet balances in Indian Rupees. It keeps
 cash, UPI and bank balances accurate with a ledger, tallies your Google Pay / bank balance against the
 app, and answers questions about your spending with AI.
 

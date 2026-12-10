@@ -31,7 +31,7 @@ export default function Assistant() {
       <div className="flex-1 space-y-3">
         {!msgs.length && (
           <div className="pt-6 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-fuchsia-100 text-fuchsia-600 dark:bg-fuchsia-950"><Icon d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" className="h-7 w-7" /></div>
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-950"><Icon d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" className="h-7 w-7" /></div>
             <p className="mt-3 font-semibold">Ask about your money</p>
             <p className="mx-auto mt-1 max-w-xs text-sm text-slate-500">Answers use only summaries of your own records. The assistant can't change any data.</p>
             <div className="mt-5 flex flex-col gap-2">{SUGGESTIONS.map((s) => <button key={s} onClick={() => send(s)} className="card min-h-12 py-3 text-left text-sm font-medium active:scale-[0.99]">{s}</button>)}</div>
@@ -39,7 +39,7 @@ export default function Assistant() {
         )}
         {msgs.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
-            <div className={`max-w-[88%] rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-violet-600 text-white' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
+            <div className={`max-w-[88%] rounded-3xl px-4 py-3 text-[15px] leading-relaxed ${m.role === 'user' ? 'rounded-br-lg bg-brand-400 text-ink' : m.error ? 'rounded-bl-lg bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200' : 'rounded-bl-lg bg-white shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800'}`}>
               {m.role === 'assistant' && !m.error ? <Markdown text={m.content} /> : <span className="whitespace-pre-wrap">{m.content}</span>}
               {m.meta && <p className="mt-2.5 border-t border-slate-100 pt-2 text-[11px] text-slate-400 dark:border-slate-800">{m.meta}</p>}
             </div>

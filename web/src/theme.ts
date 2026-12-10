@@ -12,8 +12,8 @@ export function applyTheme(pref: ThemePref = getTheme()) {
   const dark = pref === 'dark' || (pref === 'system' && media().matches);
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; // native inputs, scrollbars, date pickers
-  // status-bar colour matches the Home header, so it blends in
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1e0b4b' : '#4c1d95');
+  // status-bar colour matches the dark Home header in both themes, so it blends in
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#111415');
 }
 
 export function setTheme(pref: ThemePref) {

@@ -37,10 +37,10 @@ const rupees = (n: number) => '₹' + n.toLocaleString('en-IN');
 function Choice({ on, onClick, icon, children, sub }: { on: boolean; onClick: () => void; icon?: IconName; children: ReactNode; sub?: string }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
-      className={`relative flex min-h-14 items-center gap-2.5 rounded-2xl px-3 py-3 text-left ring-2 sm:gap-3 sm:px-4 transition active:scale-[0.97] ${on ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
-      {icon && <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${on ? 'bg-[#6d28d9] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}><Svg name={icon} className="h-5 w-5" /></span>}
+      className={`relative flex min-h-14 items-center gap-2.5 rounded-2xl px-3 py-3 text-left ring-2 sm:gap-3 sm:px-4 transition active:scale-[0.97] ${on ? 'bg-brand-50 ring-brand-500 dark:bg-brand-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+      {icon && <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${on ? 'bg-ink text-brand-400 dark:bg-brand-400 dark:text-ink' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}><Svg name={icon} className="h-5 w-5" /></span>}
       <span className="min-w-0 flex-1"><span className="block break-words text-[15px] font-semibold leading-tight">{children}</span>{sub && <span className="block text-xs text-slate-500">{sub}</span>}</span>
-      {on && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#6d28d9] text-white"><Svg name="check" className="h-3.5 w-3.5" /></span>}
+      {on && <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-ink text-brand-400 dark:bg-brand-400 dark:text-ink"><Svg name="check" className="h-3.5 w-3.5" /></span>}
     </button>
   );
 }
@@ -152,7 +152,7 @@ export default function Setup() {
     { key: 'balances', title: 'How much do you have right now?', sub: 'Your starting balances. Leave blank for ₹0.', show: balanceRows.length > 0,
       body: <div className="space-y-3">{balanceRows.map((r) => (
         <label key={r.w._id} className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm dark:bg-slate-900">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300"><Svg name={walletIcon(r.w.type)} className="h-5 w-5" /></span>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300"><Svg name={walletIcon(r.w.type)} className="h-5 w-5" /></span>
           <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{r.name}</span>
             {plan.some((x) => x.linkTo === r.w._id) && <span className="block truncate text-xs text-slate-500">Also used by {plan.filter((x) => x.linkTo === r.w._id).map((x) => x.name).join(', ')}</span>}</span>
           <span className="flex items-center rounded-xl bg-slate-100 px-3 dark:bg-slate-800"><span className="text-slate-400">₹</span>
@@ -163,12 +163,12 @@ export default function Setup() {
         {budgetOptions.map((v, n) => <Choice key={v} on={budget === v} onClick={() => setBudget(v)} sub={mid ? ['Saves the most', 'Balanced', 'Relaxed'][n] : undefined}>{rupees(v)} a month</Choice>)}
         <Choice on={budget === 'custom'} onClick={() => setBudget('custom')}>Another amount</Choice>
         {budget === 'custom' && <input autoFocus inputMode="decimal" className="input bg-white dark:bg-slate-900" placeholder="₹ amount" value={customBudget} onChange={(e) => setCustomBudget(e.target.value)} />}
-        <button type="button" onClick={() => setBudget(null)} className={`min-h-12 rounded-2xl text-sm font-semibold ${budget === null ? 'text-violet-700 dark:text-violet-400' : 'text-slate-500'}`}>No budget for now</button>
+        <button type="button" onClick={() => setBudget(null)} className={`min-h-12 rounded-2xl text-sm font-semibold ${budget === null ? 'text-brand-700 dark:text-brand-400' : 'text-slate-500'}`}>No budget for now</button>
       </div> },
     { key: 'favs', title: 'What do you spend on most?', sub: 'These show first when you add an expense.',
       body: <div className="grid grid-cols-2 gap-3">{cats.filter((c) => c.kind === 'expense').map((c) => (
         <button key={c._id} type="button" onClick={() => setFavs(toggle(favs, c.name))} aria-pressed={favs.includes(c.name)}
-          className={`flex min-h-14 items-center gap-2 rounded-2xl px-2.5 py-2.5 text-left ring-2 transition active:scale-[0.97] ${favs.includes(c.name) ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+          className={`flex min-h-14 items-center gap-2 rounded-2xl px-2.5 py-2.5 text-left ring-2 transition active:scale-[0.97] ${favs.includes(c.name) ? 'bg-brand-50 ring-brand-500 dark:bg-brand-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
           <span className="max-[359px]:hidden"><CategoryTile name={c.name} size="sm" /></span><span className="min-w-0 text-sm font-semibold leading-tight">{c.name}</span></button>))}</div> },
     { key: 'goal', title: 'Saving up for something?', sub: 'We celebrate every milestone with you.',
       body: <>
@@ -184,8 +184,8 @@ export default function Setup() {
         <div><p className="label">Appearance</p><div className="grid grid-cols-3 gap-2">
           {([['system', 'Auto', 'phone'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']] as [ThemePref, string, IconName][]).map(([v, l, ic]) =>
             <button key={v} type="button" aria-pressed={theme === v} onClick={() => { setThemePref(v); setTheme(v); }}
-              className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl ring-2 transition active:scale-[0.97] ${theme === v ? 'bg-violet-50 ring-[#6d28d9] dark:bg-violet-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
-              <Svg name={ic} className={`h-6 w-6 ${theme === v ? 'text-[#6d28d9] dark:text-violet-400' : 'text-slate-500'}`} /><span className="text-sm font-semibold">{l}</span></button>)}</div></div>
+              className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl ring-2 transition active:scale-[0.97] ${theme === v ? 'bg-brand-50 ring-brand-500 dark:bg-brand-950/50' : 'bg-white ring-transparent shadow-sm dark:bg-slate-900'}`}>
+              <Svg name={ic} className={`h-6 w-6 ${theme === v ? 'text-brand-700 dark:text-brand-400' : 'text-slate-500'}`} /><span className="text-sm font-semibold">{l}</span></button>)}</div></div>
         <Choice on={remind} onClick={() => setRemind(!remind)} icon="calendar" sub="A friendly nudge each evening to log the day's spending">Daily reminders</Choice>
         <Choice on={sound} onClick={() => setSound(!sound)} icon={sound ? 'volume' : 'mute'} sub="A short chime when you add something">Sounds</Choice>
       </div> },
@@ -201,13 +201,13 @@ export default function Setup() {
           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-          <div className="h-full rounded-full bg-gradient-to-r from-[#6d28d9] to-fuchsia-500 transition-all duration-500" style={{ width: `${((i + 1) / visible.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-brand-400 to-brand-500 transition-all duration-500" style={{ width: `${((i + 1) / visible.length) * 100}%` }} />
         </div>
         <button onClick={() => finish(true)} disabled={busy} className="min-h-11 px-1 text-sm font-semibold text-slate-500">Skip</button>
       </header>
 
       <main key={step.key} className="rise-in flex-1 pb-32">
-        <p className="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Step {i + 1} of {visible.length}</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">Step {i + 1} of {visible.length}</p>
         <h1 className="mt-1 text-2xl font-bold leading-tight">{step.title}</h1>
         {step.sub && <p className="mt-1.5 text-sm text-slate-500">{step.sub}</p>}
         <div className="mt-6">{step.body}</div>

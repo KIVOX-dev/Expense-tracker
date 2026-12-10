@@ -1,12 +1,12 @@
 {
-  "name": "Expense Tracker",
-  "short_name": "Expenses",
-  "description": "Track expenses, wallets and savings goals in rupees.",
+  "name": "PisaPal",
+  "short_name": "PisaPal",
+  "description": "PisaPal: your pocket pal for expenses, wallets and savings goals in rupees.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f1f5f9",
-  "theme_color": "#6d28d9",
+  "background_color": "#f2f3ee",
+  "theme_color": "#1c2021",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

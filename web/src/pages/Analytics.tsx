@@ -57,8 +57,8 @@ export default function Analytics() {
     <>
       <Header title="Analytics" right={
         <div className="no-print flex gap-1">
-          <button onClick={exportCsv} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-violet-600 active:bg-slate-200 dark:active:bg-slate-800">CSV</button>
-          <button onClick={() => window.print()} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-violet-600 active:bg-slate-200 dark:active:bg-slate-800">PDF</button>
+          <button onClick={exportCsv} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-brand-600 active:bg-slate-200 dark:active:bg-slate-800">CSV</button>
+          <button onClick={() => window.print()} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-brand-600 active:bg-slate-200 dark:active:bg-slate-800">PDF</button>
         </div>} />
       <div className="no-print"><Segmented value={p} onChange={(v) => { setP(v); setAnchor(new Date()); }} options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} /></div>
       <div className="mt-3 flex items-center justify-between">
@@ -70,7 +70,7 @@ export default function Analytics() {
       {loading && !s ? <Spinner /> : s && (
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
-            {[['Spent', s.expensePaise, 'text-rose-600'], ['Earned', s.incomePaise, 'text-emerald-600'], ['Saved', s.savingsPaise, s.savingsPaise < 0 ? 'text-rose-600' : 'text-violet-600']].map(([l, v, c]) => (
+            {[['Spent', s.expensePaise, 'text-rose-600'], ['Earned', s.incomePaise, 'text-emerald-600'], ['Saved', s.savingsPaise, s.savingsPaise < 0 ? 'text-rose-600' : 'text-brand-600']].map(([l, v, c]) => (
               <div key={l as string} className="card p-3"><p className="text-xs text-slate-500">{l}</p><p className={`mt-0.5 truncate text-base font-bold tabular-nums ${c}`}>{inr(v as number)}</p></div>
             ))}
           </div>

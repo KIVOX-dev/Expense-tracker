@@ -5,7 +5,7 @@ self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch { d = { body: event.data && event.data.text() }; }
-  event.waitUntil(self.registration.showNotification(d.title || 'Expense Tracker', {
+  event.waitUntil(self.registration.showNotification(d.title || 'PisaPal', {
     body: d.body || 'Tap to log your spending.',
     icon: '/icon-192.png',
     badge: '/icon-192.png',

@@ -1,4 +1,4 @@
-# My Expense Tracker – Web app
+# PisaPal – Web app
 
 React 19 + TypeScript + Vite + Tailwind CSS 4. Mobile-first and installable to the home screen.
 See the [main README](../README.md) for features, setup and deployment.

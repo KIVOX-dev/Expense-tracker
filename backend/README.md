@@ -1,4 +1,4 @@
-# My Expense Tracker – API
+# PisaPal – API
 
 Express 5 + TypeScript + MongoDB. See the [main README](../README.md) for features, setup,
 environment variables, the API reference and deployment.
