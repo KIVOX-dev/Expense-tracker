@@ -12,7 +12,7 @@ export function applyTheme(pref: ThemePref = getTheme()) {
   const dark = pref === 'dark' || (pref === 'system' && media().matches);
   document.documentElement.classList.toggle('dark', dark);
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; // native inputs, scrollbars, date pickers
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#020617' : '#6d28d9');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1e0b4b' : '#4c1d95'); // matches the violet Home header
 }
 
 export function setTheme(pref: ThemePref) {
