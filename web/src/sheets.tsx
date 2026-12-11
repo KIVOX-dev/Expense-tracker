@@ -23,9 +23,9 @@ function WalletPicker({ wallets, value, onChange, exclude }: { wallets: Wallet[]
     <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
       {wallets.filter((w) => w.active && w._id !== exclude).map((w) => (
         <button type="button" key={w._id} onClick={() => onChange(w._id)}
-          className={`flex shrink-0 flex-col items-start rounded-2xl px-3.5 py-2.5 text-left ring-1 transition active:scale-95 ${value === w._id ? 'bg-ink text-white ring-ink dark:bg-brand-400 dark:text-ink dark:ring-brand-400' : 'bg-slate-50 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'}`}>
+          className={`flex shrink-0 flex-col items-start rounded-2xl px-3.5 py-2.5 text-left ring-1 transition active:scale-95 ${value === w._id ? 'bg-violet-600 text-white ring-violet-600' : 'bg-slate-50 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700'}`}>
           <span className="flex items-center gap-1.5 text-sm font-semibold"><Svg name={walletIcon(w.type)} className="h-4 w-4" />{w.nickname || w.name}</span>
-          <span className={`text-xs ${value === w._id ? 'text-white/70 dark:text-ink/70' : 'text-slate-500'}`}>{inr(w.balancePaise)}</span>
+          <span className={`text-xs ${value === w._id ? 'text-violet-100' : 'text-slate-500'}`}>{inr(w.balancePaise)}</span>
         </button>
       ))}
     </div>
@@ -137,7 +137,7 @@ export function TxnSheet({ open, onClose, edit, initialType = 'expense' }: { ope
           {more ? (
             <label><span className="label">Notes</span>
               <textarea className="input min-h-20 py-3" value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-          ) : <button type="button" onClick={() => setMore(true)} className="text-left text-sm font-semibold text-brand-600">+ Add notes</button>}
+          ) : <button type="button" onClick={() => setMore(true)} className="text-left text-sm font-semibold text-violet-600">+ Add notes</button>}
         </div>
 
         <ErrorBox msg={err} />

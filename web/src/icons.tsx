@@ -73,12 +73,12 @@ export function Svg({ name, className = 'h-5 w-5' }: { name: IconName; className
 const TONE = {
   orange: 'bg-orange-100 text-orange-600 dark:bg-orange-950/60 dark:text-orange-400',
   sky: 'bg-sky-100 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
-  violet: 'bg-brand-100 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400',
+  violet: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
   pink: 'bg-pink-100 text-pink-600 dark:bg-pink-950/60 dark:text-pink-400',
   amber: 'bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400',
   teal: 'bg-teal-100 text-teal-600 dark:bg-teal-950/60 dark:text-teal-400',
   emerald: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400',
-  indigo: 'bg-brand-100 text-brand-600 dark:bg-brand-950/60 dark:text-brand-400',
+  indigo: 'bg-violet-100 text-violet-600 dark:bg-violet-950/60 dark:text-violet-400',
   slate: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
 };
 type Tone = keyof typeof TONE;

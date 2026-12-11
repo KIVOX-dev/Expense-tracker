@@ -24,7 +24,7 @@ export function GoalRing({ percent, size = 76 }: { percent: number; size?: numbe
         const a = (m / 100) * 2 * Math.PI;
         return <circle key={m} cx={38 + r * Math.cos(a)} cy={38 + r * Math.sin(a)} r="2.2" className={percent >= m ? 'fill-white' : 'fill-slate-400 dark:fill-slate-600'} />;
       })}
-      <defs><linearGradient id="goalGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d3ee94" /><stop offset="1" stopColor="#9fcb3a" /></linearGradient></defs>
+      <defs><linearGradient id="goalGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a855f7" /><stop offset="1" stopColor="#6d28d9" /></linearGradient></defs>
       <text x="38" y="38" transform="rotate(90 38 38)" textAnchor="middle" dominantBaseline="central" className="fill-current text-[15px] font-bold">{percent}%</text>
     </svg>
   );
@@ -70,7 +70,7 @@ function GoalForm({ open, onClose, goal }: { open: boolean; onClose: () => void;
         </div>
         {mode === 'wallet' && (
           <div className="space-y-2">{wd?.wallets.filter((w) => w.active).map((w) => (
-            <button key={w._id} onClick={() => setWalletId(w._id)} className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ring-1 ${walletId === w._id ? 'bg-brand-50 ring-brand-500 dark:bg-brand-950/40' : 'ring-slate-200 dark:ring-slate-700'}`}>
+            <button key={w._id} onClick={() => setWalletId(w._id)} className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ring-1 ${walletId === w._id ? 'bg-violet-50 ring-violet-500 dark:bg-violet-950/40' : 'ring-slate-200 dark:ring-slate-700'}`}>
               <WalletTile type={w.type} size="sm" /><span className="flex-1 text-sm font-semibold">{w.name}</span><span className="text-sm tabular-nums text-slate-500">{inr(w.balancePaise)}</span>
             </button>))}</div>
         )}
@@ -122,7 +122,7 @@ function Goals() {
       <ErrorBox msg={error} />
       {loading && !data ? <Spinner /> : !data?.length ? (
         <div className="card mt-3 py-10 text-center">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-950"><Svg name="target" className="h-7 w-7" /></span>
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-purple-100 text-purple-600 dark:bg-purple-950"><Svg name="target" className="h-7 w-7" /></span>
           <p className="mt-3 font-semibold">Set your first savings goal</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-slate-500">Celebrate each milestone at 25%, 50%, 75% and 100%.</p>
           <button className="btn mt-4" onClick={() => setForm({ open: true, goal: null })}>Create a goal</button>
@@ -145,7 +145,7 @@ function Goals() {
                 <div className="mt-4 flex items-center justify-between gap-1">
                   {g.milestones.map((m) => (
                     <div key={m.at} className="flex flex-1 flex-col items-center gap-1">
-                      <span className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${m.reached ? 'bg-gradient-to-br from-brand-300 to-brand-500 text-ink' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
+                      <span className={`grid h-8 w-8 place-items-center rounded-full text-xs font-bold ${m.reached ? 'bg-gradient-to-br from-purple-500 to-violet-600 text-white' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
                         {m.reached ? <Svg name={m.at === 100 ? 'trophy' : 'check'} className="h-4 w-4" /> : m.at}
                       </span>
                       <span className="text-[11px] text-slate-500">{inr(Math.round((g.targetPaise * m.at) / 100)).replace('.00', '')}</span>
@@ -189,7 +189,7 @@ function Badges() {
               </span>
             </span>
             <span className={`text-xs font-semibold leading-tight ${a.unlocked ? '' : 'text-slate-400'}`}>{a.title}</span>
-            {!a.unlocked && <span className="h-1 w-12 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><span className="block h-full bg-brand-500" style={{ width: `${Math.round(a.progress * 100)}%` }} /></span>}
+            {!a.unlocked && <span className="h-1 w-12 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><span className="block h-full bg-violet-500" style={{ width: `${Math.round(a.progress * 100)}%` }} /></span>}
           </button>
         ))}
       </div>
@@ -201,7 +201,7 @@ function Badges() {
           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{TIER[sel.tier].label}</p>
           <p className="text-slate-600 dark:text-slate-300">{sel.desc}</p>
           {sel.unlocked ? <p className="text-sm font-semibold text-emerald-600">Unlocked {new Date(sel.unlockedAt!).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-            : <div><div className="mx-auto h-2 w-48 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div className="h-full bg-brand-500" style={{ width: `${Math.round(sel.progress * 100)}%` }} /></div><p className="mt-1 text-sm text-slate-500">{Math.round(sel.progress * 100)}% there</p></div>}
+            : <div><div className="mx-auto h-2 w-48 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div className="h-full bg-violet-500" style={{ width: `${Math.round(sel.progress * 100)}%` }} /></div><p className="mt-1 text-sm text-slate-500">{Math.round(sel.progress * 100)}% there</p></div>}
         </div>}
       </Sheet>
     </>

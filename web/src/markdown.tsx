@@ -59,7 +59,7 @@ export function Markdown({ text }: { text: string }) {
     if (bullet.test(line) || num.test(line)) {
       const ordered = num.test(line); const items: string[] = [];
       while (i < lines.length && (ordered ? num : bullet).test(lines[i])) items.push(lines[i++].replace(ordered ? num : bullet, ''));
-      const cls = 'ml-5 space-y-1 marker:text-brand-500';
+      const cls = 'ml-5 space-y-1 marker:text-violet-500';
       blocks.push(ordered
         ? <ol key={b++} className={`list-decimal ${cls}`}>{items.map((t, j) => <li key={j}>{inline(t, `li${b}-${j}`)}</li>)}</ol>
         : <ul key={b++} className={`list-disc ${cls}`}>{items.map((t, j) => <li key={j}>{inline(t, `li${b}-${j}`)}</li>)}</ul>);

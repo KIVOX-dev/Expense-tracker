@@ -16,15 +16,14 @@ export const SOUND_KEY = 'et_sound';
 export function celebrate(d: Detail) { window.dispatchEvent(new CustomEvent<Detail>(EVT, { detail: d })); }
 
 const BG: Record<Detail['kind'], string> = {
-  expense: 'from-[#111415] via-[#171b1c] to-[#22282a]',
-  income: 'from-[#111415] via-[#171b1c] to-[#22282a]',
-  transfer: 'from-[#111415] via-[#171b1c] to-[#22282a]',
-  achievement: 'from-brand-300 via-brand-400 to-brand-500',
-  milestone: 'from-[#111415] via-[#171b1c] to-[#22282a]',
+  expense: 'from-violet-600 via-violet-600 to-violet-700',
+  income: 'from-emerald-500 via-emerald-600 to-teal-700',
+  transfer: 'from-sky-500 via-sky-600 to-violet-700',
+  achievement: 'from-amber-400 via-orange-500 to-rose-600',
+  milestone: 'from-fuchsia-500 via-purple-600 to-violet-700',
 };
-const FG: Record<Detail['kind'], string> = { expense: 'text-white', income: 'text-white', transfer: 'text-white', achievement: 'text-ink', milestone: 'text-white' };
 const VERB: Record<TxnKind, string> = { expense: 'Expense added', income: 'Income received', transfer: 'Transfer complete' };
-const CONFETTI = ['#c6e96a', '#ffffff', '#9fcb3a', '#e3f6b3', '#f0b45c', '#5b8def', '#2f7d5b'];
+const CONFETTI = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#ffffff', '#c084fc'];
 
 /** Short chime generated with WebAudio (no audio file). Achievements get a brighter 3-note arpeggio. */
 function chime(fancy: boolean) {
@@ -67,7 +66,7 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
   return <>{inr(v)}</>;
 }
 
-const MEDAL: Record<string, string> = { bronze: 'text-[#b4652a]', silver: 'text-slate-500', gold: 'text-ink' };
+const MEDAL: Record<string, string> = { bronze: 'text-orange-700', silver: 'text-slate-500', gold: 'text-amber-500' };
 
 export function Celebration() {
   const [cur, setCur] = useState<(Detail & { id: number }) | null>(null);
@@ -99,7 +98,7 @@ export function Celebration() {
   if (!cur) return null;
   return (
     <div data-celebration role="status" aria-live="polite" onClick={() => { clearTimeout(timer.current); next(); }}
-      className={`celebrate-in fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b ${BG[cur.kind]} ${FG[cur.kind]} px-8 pt-safe pb-safe`}>
+      className={`celebrate-in fixed inset-0 z-[80] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b ${BG[cur.kind]} px-8 text-white pt-safe pb-safe`}>
       {!reduced && pieces.map((p) => (
         <span key={p.key} className="confetti absolute bottom-[-20px]"
           style={{ [p.left ? 'left' : 'right']: '-10px', width: p.w, height: p.h, background: p.color, borderRadius: p.round ? '999px' : '2px',
@@ -108,35 +107,35 @@ export function Celebration() {
       ))}
 
       <div className="relative grid h-32 w-32 place-items-center">
-        {!reduced && <><span className="ring-burst absolute inset-0 rounded-full border-4 border-current opacity-50" />
-          <span className="ring-burst absolute inset-0 rounded-full border-4 border-current opacity-30 [animation-delay:.18s]" /></>}
-        <span className={`check-pop grid place-items-center rounded-full shadow-2xl shadow-black/20 ${cur.kind === 'achievement' ? 'bg-white' : 'bg-brand-400'} ${big ? 'h-32 w-32' : 'h-28 w-28'}`}>
+        {!reduced && <><span className="ring-burst absolute inset-0 rounded-full border-4 border-white/60" />
+          <span className="ring-burst absolute inset-0 rounded-full border-4 border-white/40 [animation-delay:.18s]" /></>}
+        <span className={`check-pop grid place-items-center rounded-full bg-white shadow-2xl shadow-black/20 ${big ? 'h-32 w-32' : 'h-28 w-28'}`}>
           {cur.kind === 'achievement' ? (
             <svg viewBox="0 0 24 24" className={`badge-spin h-16 w-16 ${MEDAL[cur.tier || 'gold']}`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={P[(cur.icon as IconName) in P ? (cur.icon as IconName) : 'trophy']} />
             </svg>
           ) : cur.kind === 'milestone' ? (
-            <span className="text-center leading-none text-ink"><span className="block text-4xl font-black">{cur.percent}%</span><span className="text-[11px] font-bold uppercase tracking-wider">milestone</span></span>
+            <span className="text-center leading-none text-purple-600"><span className="block text-4xl font-black">{cur.percent}%</span><span className="text-[11px] font-bold uppercase tracking-wider">milestone</span></span>
           ) : (
             <svg viewBox="0 0 52 52" className="h-16 w-16" aria-hidden="true">
               <path d="M14 27l8 8 16-17" fill="none" stroke="currentColor" strokeWidth={5.5} strokeLinecap="round" strokeLinejoin="round"
-                className="check-draw text-ink" />
+                className={`check-draw ${cur.kind === 'income' ? 'text-emerald-600' : cur.kind === 'transfer' ? 'text-sky-600' : 'text-violet-600'}`} />
             </svg>
           )}
         </span>
       </div>
 
       {cur.kind === 'achievement' || cur.kind === 'milestone' ? <>
-        <p className="rise-in mt-8 text-sm font-bold uppercase tracking-[.2em] opacity-80 [animation-delay:.1s]">{cur.kind === 'achievement' ? 'Achievement unlocked' : 'Savings milestone'}</p>
+        <p className="rise-in mt-8 text-sm font-bold uppercase tracking-[.2em] text-white/80 [animation-delay:.1s]">{cur.kind === 'achievement' ? 'Achievement unlocked' : 'Savings milestone'}</p>
         <p className="rise-in mt-2 text-center text-4xl font-bold tracking-tight [animation-delay:.18s]">{cur.title}</p>
-        {cur.subtitle && <p className="rise-in mt-2 max-w-xs text-center opacity-85 [animation-delay:.28s]">{cur.subtitle}</p>}
+        {cur.subtitle && <p className="rise-in mt-2 max-w-xs text-center text-white/85 [animation-delay:.28s]">{cur.subtitle}</p>}
       </> : <>
         <p className="rise-in mt-8 text-5xl font-bold tracking-tight tabular-nums [animation-delay:.15s]"><CountUp to={cur.amountPaise} run={!reduced} /></p>
-        <p className="rise-in mt-2 text-lg font-semibold opacity-90 [animation-delay:.25s]">{VERB[cur.kind]}</p>
-        {cur.subtitle && <p className="rise-in mt-1 text-center text-sm opacity-75 [animation-delay:.32s]">{cur.subtitle}</p>}
-        <p className="rise-in mt-1 text-xs opacity-60 [animation-delay:.38s]">{new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+        <p className="rise-in mt-2 text-lg font-semibold text-white/90 [animation-delay:.25s]">{VERB[cur.kind]}</p>
+        {cur.subtitle && <p className="rise-in mt-1 text-center text-sm text-white/75 [animation-delay:.32s]">{cur.subtitle}</p>}
+        <p className="rise-in mt-1 text-xs text-white/60 [animation-delay:.38s]">{new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
       </>}
-      <p className="absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-xs opacity-60">Tap anywhere to continue</p>
+      <p className="absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-xs text-white/60">Tap anywhere to continue</p>
     </div>
   );
 }

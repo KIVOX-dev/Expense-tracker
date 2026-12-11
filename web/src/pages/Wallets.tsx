@@ -47,7 +47,7 @@ function WalletForm({ wallet, open, onClose, wallets }: { wallet: Wallet | null;
             </select>
             <span className="mt-1 block text-xs text-slate-500">GPay spends from your bank account. When linked, payments made with it come out of that bank, and both show the same balance.</span></label>
         </>}
-        {wallet && <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Active</span><input type="checkbox" className="h-5 w-5 accent-brand-600" checked={f.active} onChange={(e) => set('active', e.target.checked)} /></label>}
+        {wallet && <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Active</span><input type="checkbox" className="h-5 w-5 accent-violet-600" checked={f.active} onChange={(e) => set('active', e.target.checked)} /></label>}
         <ErrorBox msg={err} />
         <button className="btn w-full" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save wallet'}</button>
       </div>

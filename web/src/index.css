@@ -1,31 +1,18 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Palette: lime + ink (Paytin-style). brand-400 is the main lime; 700+ are olive greens readable on white.
-   slate is redefined as a neutral green-grey so every grey in the app matches. */
-@theme {
-  --color-brand-50: #f7fbec; --color-brand-100: #eef9e0; --color-brand-200: #e0f3bd; --color-brand-300: #d3ee94;
-  --color-brand-400: #c6e96a; --color-brand-500: #b2d94a; --color-brand-600: #84a52e; --color-brand-700: #5c761f;
-  --color-brand-800: #45581c; --color-brand-900: #33411a; --color-brand-950: #1b230b;
-  --color-ink: #1c2021;
-  --color-slate-50: #f7f8f5; --color-slate-100: #f2f3ee; --color-slate-200: #e4e7de; --color-slate-300: #cdd2c5;
-  --color-slate-400: #9ba294; --color-slate-500: #6c7368; --color-slate-600: #50574f; --color-slate-700: #3a403b;
-  --color-slate-800: #262b2c; --color-slate-900: #1a1e1f; --color-slate-950: #0f1212;
-}
-
-
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body { @apply bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overscroll-behavior-y: none; }
 @layer components {
 .card { @apply rounded-3xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200/70 dark:ring-slate-800; }
-.btn { @apply min-h-12 rounded-2xl px-5 text-[15px] font-semibold bg-brand-400 text-ink active:scale-[0.98] active:bg-brand-500 transition disabled:opacity-50 inline-flex items-center justify-center gap-2; }
+.btn { @apply min-h-12 rounded-2xl px-5 text-[15px] font-semibold bg-[#6d28d9] text-white active:scale-[0.98] active:bg-[#5b21b6] transition disabled:opacity-50 inline-flex items-center justify-center gap-2; }
 .btn-ghost { @apply min-h-12 rounded-2xl px-5 text-[15px] font-semibold bg-slate-100 dark:bg-slate-800 active:scale-[0.98] transition inline-flex items-center justify-center gap-2; }
 .btn-danger { @apply min-h-12 rounded-2xl px-5 text-[15px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400 active:scale-[0.98] transition; }
 /* 16px font prevents iOS zoom-on-focus */
-.input { @apply w-full min-h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 px-4 text-base outline-none focus:ring-2 focus:ring-brand-500; }
+.input { @apply w-full min-h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 px-4 text-base outline-none focus:ring-2 focus:ring-violet-500; }
 .label { @apply block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5; }
 .chip { @apply shrink-0 min-h-10 rounded-full px-4 text-sm font-medium bg-slate-100 dark:bg-slate-800 active:scale-95 transition; }
-.chip-on { @apply bg-brand-400 text-ink; }
+.chip-on { @apply bg-[#6d28d9] text-white dark:bg-violet-500; }
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
@@ -57,27 +44,3 @@ body { @apply bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 
 
 @keyframes badge-spin { 0% { transform: rotateY(90deg) scale(.6); } 60% { transform: rotateY(-15deg) scale(1.08); } 100% { transform: none; } }
 .badge-spin { animation: badge-spin .8s .2s cubic-bezier(.2,.9,.3,1.2) both; }
-
-/* ---- live Home: entrance, shimmer, rotating hint, tab pop ---- */
-@keyframes fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up .5s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
-.skeleton { border-radius: 14px; background: linear-gradient(90deg, rgb(226 232 240) 25%, rgb(241 245 249) 50%, rgb(226 232 240) 75%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
-.dark .skeleton { background-image: linear-gradient(90deg, rgb(30 41 59) 25%, rgb(51 65 85) 50%, rgb(30 41 59) 75%); }
-@keyframes hint-in { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
-.hint-in { display: inline-block; animation: hint-in .35s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes tab-pop { 0% { transform: scale(1); } 40% { transform: scale(1.25) translateY(-2px); } 100% { transform: scale(1); } }
-.tab-pop { animation: tab-pop .35s cubic-bezier(.2,.9,.3,1.4); }
-@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-.float-y { animation: float-y 3.2s ease-in-out infinite; }
-@keyframes slide-up-in { from { opacity: 0; transform: translateY(120%); } to { opacity: 1; transform: none; } }
-.slide-up-in { animation: slide-up-in .45s .6s cubic-bezier(.2,.8,.2,1) both; }
-.press { transition: transform .15s cubic-bezier(.2,.9,.3,1.4); }
-.press:active { transform: scale(.92); }
-@media (prefers-reduced-motion: reduce) {
-  .fade-up, .hint-in, .tab-pop, .float-y, .slide-up-in { animation: none !important; }
-  .skeleton { animation-duration: 3s; }
-}
-
-/* Baloo 2 (loaded in index.html) for headings and big numbers: friendlier, app-like personality */
-h1, h2, .font-display { font-family: 'Baloo 2', Inter, system-ui, sans-serif; letter-spacing: -.01em; }

@@ -9,12 +9,12 @@ initTheme();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>);
 
 // Fade out the opening animation once the app has drawn. performance.now() counts from page start,
-// so the intro shows for about 2.1s in total (its animation finishes at ~2s), or 0.6s with reduced motion.
+// so the splash shows for at least 1.3s in total (long enough to finish, short enough not to annoy).
 requestAnimationFrame(() => {
   setTimeout(() => {
     const s = document.getElementById('splash'); if (!s) return;
-    s.classList.add('hide'); setTimeout(() => s.remove(), 600);
-  }, Math.max(0, (matchMedia('(prefers-reduced-motion: reduce)').matches ? 600 : 2100) - performance.now()));
+    s.classList.add('hide'); setTimeout(() => s.remove(), 400);
+  }, Math.max(0, 1300 - performance.now()));
 });
 
 // service worker: needed for reminder notifications
