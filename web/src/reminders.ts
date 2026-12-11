@@ -14,7 +14,7 @@ const urlB64 = (s: string) => {
 
 export async function registerSW() {
   if (!('serviceWorker' in navigator)) return null;
-  return navigator.serviceWorker.register('/sw.js');
+  return navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }); // always fetch the latest worker
 }
 
 /** Asks for permission (must be called from a tap), subscribes this device, and saves it on the server. */

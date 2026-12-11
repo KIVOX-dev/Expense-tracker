@@ -71,7 +71,7 @@ export default function Settings() {
         <span className="label">Appearance</span>
         <Segmented value={pref} onChange={theme} options={[{ value: 'system', label: <><Svg name="phone" className="h-4 w-4" />Auto</> }, { value: 'light', label: <><Svg name="sun" className="h-4 w-4" />Light</> }, { value: 'dark', label: <><Svg name="moon" className="h-4 w-4" />Dark</> }]} />
         <p className="text-xs text-slate-500">Auto follows your phone's light or dark mode.</p>
-        <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Success sound</span><input type="checkbox" className="h-5 w-5 accent-brand-600" checked={sound} onChange={(e) => { setSound(e.target.checked); localStorage.setItem(SOUND_KEY, e.target.checked ? 'on' : 'off'); }} /></label>
+        <label className="flex min-h-12 items-center justify-between rounded-2xl bg-slate-100 px-4 dark:bg-slate-800"><span className="font-medium">Success sound</span><input type="checkbox" className="h-5 w-5 accent-violet-600" checked={sound} onChange={(e) => { setSound(e.target.checked); localStorage.setItem(SOUND_KEY, e.target.checked ? 'on' : 'off'); }} /></label>
         <button className="btn-ghost w-full" onClick={() => celebrate({ kind: 'expense', amountPaise: 2000, subtitle: 'Preview · Tea · Cash' })}>Preview success animation</button>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Currency</span><span className="font-medium">INR (₹)</span></div>
         <div className="flex justify-between text-sm"><span className="text-slate-500">Timezone</span><span className="font-medium">Asia/Kolkata</span></div>

@@ -1,6 +1,6 @@
 {
-  "name": "Expense Tracker",
-  "short_name": "Expenses",
+  "name": "PisaPal",
+  "short_name": "PisaPal",
   "description": "Track expenses, wallets and savings goals in rupees.",
   "start_url": "/",
   "display": "standalone",

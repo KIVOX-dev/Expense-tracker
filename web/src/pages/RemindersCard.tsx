@@ -24,7 +24,7 @@ export default function RemindersCard() {
       if (needsInstallOnIOS()) { toast('On iPhone: tap Share, then "Add to Home Screen", and open the app from there.'); return; }
       const r = await enableReminders();
       if (r === 'on') { setOn(true); toast('Reminders on'); }
-      else toast(r === 'denied' ? 'Notifications are blocked. Allow them in your browser or phone settings.' : r === 'unsupported' ? "This browser doesn't support notifications." : 'Reminders are not available on the server yet.');
+      else toast(r === 'denied' ? 'Notifications are blocked. Allow them in your browser or phone settings.' : r === 'unsupported' ? "This browser doesn't support notifications." : 'Reminders need setting up on the server (push keys missing). See README → Reminders.');
     } catch (e: any) { toast(e.message); } finally { setBusy(false); }
   }
 

@@ -1,6 +1,8 @@
 /* Service worker: shows reminder notifications and opens the app when one is tapped. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// the app asks a newly installed worker to take over right away when the user taps "Update now"
+self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
 
 self.addEventListener('push', (event) => {
   let d = {};
